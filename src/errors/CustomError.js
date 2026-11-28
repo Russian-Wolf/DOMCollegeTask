@@ -1,5 +1,24 @@
 import { safeStringify } from '../helpers/stringify.js'
+import { NumberSchema } from './errorSchemas/NumberSchema.js'
+import { StringSchema } from './errorSchemas/StringSchema.js'
+import { ArraySchema } from './errorSchemas/ArraySchema.js'
+import { ObjectSchema } from './errorSchemas/ObjectSchema.js'
+import { BooleanSchema } from './errorSchemas/BooleanSchema.js'
 
+/**
+ * The reason ids CustomError can render.
+ * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode' | (string & {})} CustomErrorReason
+ */
+
+/**
+ * Data accepted by the CustomError constructor.
+ * Every key is optional.
+ * @typedef {object} CustomErrorData
+ * @property {CustomErrorReason} [reason] Template id.
+ * @property {unknown} [field] Field path or label used in the message.
+ * @property {unknown} [value] Offending value. Its typeof becomes valueType.
+ * @property {unknown} [expected] What was required, shown after Expected.
+ */
 export class CustomError extends Error {
   static type = 'custom'
   static defaults = {
@@ -87,6 +106,37 @@ export class CustomError extends Error {
     return safeStringify(value, { includeStack: false })
   }
 
+  static get number() {
+    return new NumberSchema(this)
+  }
+
+  static get string() {
+    return new StringSchema(this)
+  }
+
+  static get array() {
+    return new ArraySchema(this)
+  }
+
+  static get object() {
+    return new ObjectSchema(this)
+  }
+
+  static get boolean() {
+    return new BooleanSchema(this)
+  }
+
+  static checkDefined(value, field, expected, extra) {
+    if (value === undefined) {
+      throw new this({ ...extra, reason: 'missing-field', field, value, expected })
+    }
+  }
+
+  /**
+   * @param {CustomErrorData} [rawData]
+   * @param {ErrorOptions} [errorOptions]
+   * @param {string} [messageOverride]
+   */
   constructor(rawData = {}, errorOptions = undefined, messageOverride = undefined) {
     const newClass = new.target
     const data = { ...newClass.defaults, ...rawData }
