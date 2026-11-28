@@ -77,3 +77,24 @@ export function getArrayFirstN(iterable, limit) {
   }
   return result
 }
+
+/**
+ * Returns true only if value is a non-null object and not Array.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+export function isGoodObject(value) {
+  return value !== null && !Array.isArray(value) && typeof value === 'object'
+}
+
+/**
+ * Returns true only if a === b or if they are both NaN.
+ *
+ * Note: -0 === 0 is true.
+ * @param {unknown} a
+ * @param {unknown} b
+ * @returns {boolean}
+ */
+export function isSameValue(a, b) {
+  return a === b || (Number.isNaN(a) && Number.isNaN(b))
+}
