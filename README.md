@@ -9,13 +9,13 @@ A frontend-only tic-tac-toe game with custom vector symbols, per-player colours,
 > **Status:** the static HTML/CSS shell and the JS module skeleton are in place; the JavaScript implementation is in progress. Deployment target: GitHub Pages.
 
 ## AI usage disclosure
-- **AI Agent was used to assist with writing fully or partially:**
-  - *HTML / CSS* - styles/static markup.
-  - Documentation (such as this README.md).
-  - Env setup.
-  - Testing.
-- **AI Agent was NOT used to write any:**
-  - JS files containing website dynamic logic. *Guidance/informational assist was used only for these files.*
+
+AI was used as an assistant under my direction:
+
+- **AI-assisted:** HTML/CSS, documentation (including this README), environment setup, testing, and drafts of specific implementation JS portions.
+- **My work:** the design, requirements, JS review, corrections, and final approval.
+
+HTML/CSS was AI-generated and accepted with limited review; JS drafts were read, tested, and edited before approval. I remain responsible for the final result.
 
 ## What is included (v1)
 
