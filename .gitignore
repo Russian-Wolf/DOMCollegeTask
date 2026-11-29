@@ -1,12 +1,10 @@
-# Local-only notes, env setup, agent rules.
+# Local-only notes, env setup, agent rules, dev dependencies node_modules...
 notes/
 AGENTS.md
 eslint.config.mjs
 jsconfig.json
 tsconfig.json
-
-# Local-only test suite (dev-time; not part of the deployed page)
-test/
-
-# Local-only scratch material (reference copies, experiments)
+package-lock.json
 temp/
+test/
+node_modules/
