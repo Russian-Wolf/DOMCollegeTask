@@ -24,6 +24,19 @@ const roleNames = {
   bot: { p1: 'Player', p2: 'Bot' },
 }
 
+/**
+ * @typedef DefaultSettings
+ * @property {'auto' | 'light' | 'dark'} theme
+ * @property {'p1' | 'p2' | 'random'} firstPlayer
+ * @property {'human' | 'bot'} opponent
+ * @property {'lose' | 'easy' | 'medium' | 'hard' | 'impossible'} difficulty
+ * @property {Record<string, string>} symbols
+ * @property {Record<string,string>} colors
+ */
+
+/**
+ * @type {DefaultSettings}
+ */
 const defaultSettings = {
   theme: 'auto',
   firstPlayer: 'random',
