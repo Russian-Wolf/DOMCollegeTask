@@ -13,5 +13,8 @@
   "license": "ISC",
   "author": "Russian_Wolf",
   "type": "module",
-  "main": "./src/main.js"
+  "main": "./src/main.js",
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
 }
