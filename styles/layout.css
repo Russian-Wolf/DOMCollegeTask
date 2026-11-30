@@ -37,14 +37,13 @@
 }
 
 .layout {
-  display: flex;
-  gap: 1.25rem;
-  align-items: flex-start;
+  display: block;
 }
 
 .main-column {
-  flex: 1.1;
+  max-width: 46rem;
   min-width: 0;
+  margin-inline: auto;
   display: grid;
   gap: 1.25rem;
 }
@@ -52,13 +51,6 @@
 .panel--game,
 .panel--stats {
   min-width: 0;
-}
-
-.sidebar {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 1.25rem;
 }
 
 .panel {
@@ -121,17 +113,18 @@
   color: var(--color-accent-strong);
 }
 
-/* ---------- Replay view ---------- */
-
-#app[data-view="replay"] .layout {
-  display: block;
+.page-footer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
+
+/* ---------- Replay view ---------- */
 
 #app[data-view="replay"] .main-column {
   display: block;
 }
 
-#app[data-view="replay"] .sidebar,
 #app[data-view="replay"] .panel--stats {
   display: none;
 }
@@ -143,37 +136,6 @@
 }
 
 /* ---------- Responsive ---------- */
-
-@media (max-width: 900px) {
-  .layout {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .main-column {
-    display: contents;
-  }
-
-  .panel--game,
-  .panel--stats,
-  .sidebar {
-    width: 100%;
-    max-width: 40rem;
-  }
-
-  .panel--game {
-    order: 1;
-  }
-
-  .sidebar {
-    order: 2;
-    flex: none;
-  }
-
-  .panel--stats {
-    order: 3;
-  }
-}
 
 @media (max-width: 420px) {
   .page {

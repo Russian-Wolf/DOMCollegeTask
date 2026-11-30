@@ -829,6 +829,14 @@
   width: min(calc(100% - 2rem), 34rem);
 }
 
+.settings-dialog {
+  width: min(calc(100% - 2rem), 40rem);
+}
+
+.settings-dialog .settings {
+  margin-top: 0.9rem;
+}
+
 .info-dialog__body {
   display: grid;
   gap: 0.65rem;

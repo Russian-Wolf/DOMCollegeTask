@@ -146,9 +146,8 @@
       </section>
       </div>
 
-      <aside class="sidebar" aria-label="Game settings">
-        <section class="panel" aria-labelledby="settings-title">
-          <h2 class="panel__title" id="settings-title">Settings</h2>
+      <dialog class="confirm-dialog settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+        <h2 class="confirm-dialog__title" id="settings-title">Settings</h2>
 
           <form class="settings" id="settings">
             <fieldset class="field">
@@ -320,17 +319,23 @@
 
             <p class="hint" id="storage-hint">Settings are saved in this browser.</p>
           </form>
-        </section>
 
-      </aside>
+        <div class="confirm-dialog__actions">
+          <button type="button" class="button button--primary" id="settings-close">Done</button>
+        </div>
+      </dialog>
     </main>
 
     <footer class="page-footer">
       <p class="page-footer__credit">
         Built by <a href="https://github.com/Russian-Wolf" target="_blank" rel="noreferrer">Russian_Wolf</a>
       </p>
-      <button type="button" class="button button--ghost button--small" id="info-open"
-        aria-haspopup="dialog" aria-controls="info-dialog">Rules &amp; info</button>
+      <div class="page-footer__actions">
+        <button type="button" class="button button--ghost button--small" id="settings-open"
+          aria-haspopup="dialog" aria-controls="settings-dialog">Settings</button>
+        <button type="button" class="button button--ghost button--small" id="info-open"
+          aria-haspopup="dialog" aria-controls="info-dialog">Rules &amp; info</button>
+      </div>
     </footer>
   </div>
 
