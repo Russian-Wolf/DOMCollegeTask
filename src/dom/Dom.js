@@ -207,6 +207,15 @@ export class DomElement {
   }
 
   /**
+   * @param {boolean} [deep=true]
+   * @returns {DomElement}
+   */
+  clone(deep = true) {
+    const node = /** @type {Element} */ (this.element.cloneNode(deep))
+    return new DomElement(node)
+  }
+
+  /**
    * @param {string} selector
    * @returns {DomElement | null}
    */
