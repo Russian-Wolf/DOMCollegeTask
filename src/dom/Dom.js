@@ -50,6 +50,7 @@ class AttrGroup {
     return this.owner.element.getAttribute(name)
   }
 
+  /** @returns {Record<string, string>} */
   getEvery() {
     const element = this.owner.element
     const entries = element.getAttributeNames().map(name => [name, element.getAttribute(name)])
