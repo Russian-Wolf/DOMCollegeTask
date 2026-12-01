@@ -39,7 +39,7 @@
 .board {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--board-cols, 3), 1fr);
   gap: 0.6rem;
   width: min(100%, var(--board-max));
   margin-inline: auto;
@@ -181,18 +181,26 @@
 
 .board__win-line {
   --line-angle: 0deg;
+  --line-origin: 50%;
   position: absolute;
   left: 50%;
   top: 50%;
   width: 76%;
   height: 0.4rem;
+  transform: translate(-50%, -50%) rotate(var(--line-angle));
+  pointer-events: none;
+}
+
+.board__win-line::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   border-radius: 999px;
   background: var(--win-color, var(--color-accent));
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--color-surface) 78%, transparent),
     0 0 14px color-mix(in srgb, var(--win-color, var(--color-accent)) 50%, transparent);
-  transform: translate(-50%, -50%) rotate(var(--line-angle));
-  pointer-events: none;
+  transform-origin: var(--line-origin) 50%;
   animation: win-line-grow 260ms ease-out both;
 }
 
@@ -246,11 +254,11 @@
 @keyframes win-line-grow {
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) rotate(var(--line-angle)) scaleX(0.15);
+    transform: scaleX(0);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) rotate(var(--line-angle)) scaleX(1);
+    transform: scaleX(1);
   }
 }
 
