@@ -43,7 +43,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
   const getAllRequired = (scope, selector) => {
     const nodes = scope.qsa(selector)
     if (nodes.length === 0) {
-      const id = /** @type {HTMLElement | SVGElement} */ (scope.element).id
+      const id = scope.id
       throw new CDE({
         reason: 'missing-elements',
         field: selector,
