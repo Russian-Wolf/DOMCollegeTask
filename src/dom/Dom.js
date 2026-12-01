@@ -194,6 +194,15 @@ export class DomElement {
     this.element.textContent = String(value)
   }
 
+  get id() {
+    return this.element.id
+  }
+
+  /** @param {string} value */
+  set id(value) {
+    this.element.id = value
+  }
+
   /** @param {...(DomElement | Element)} children */
   append(...children) {
     this.element.append(...children.map(child => child instanceof DomElement ? child.element : child))
