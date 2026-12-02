@@ -80,7 +80,7 @@
     opacity var(--transition);
 }
 
-.cell[data-state="empty"] {
+.cell[data-occupant="empty"] {
   cursor: pointer;
 }
 
@@ -88,11 +88,11 @@
   cursor: default;
 }
 
-.cell[data-state="p1"] {
+.cell[data-occupant="p1"] {
   color: var(--p1);
 }
 
-.cell[data-state="p2"] {
+.cell[data-occupant="p2"] {
   color: var(--p2);
 }
 
@@ -102,44 +102,44 @@
   pointer-events: none;
 }
 
-.cell[data-state="empty"] > svg {
+.cell[data-occupant="empty"] > svg {
   opacity: 0;
   transition: opacity var(--transition);
 }
 
-.cell[data-state="p1"] > svg,
-.cell[data-state="p2"] > svg {
+.cell[data-occupant="p1"] > svg,
+.cell[data-occupant="p2"] > svg {
   animation: symbol-pop 180ms ease-out;
 }
 
 /* Render-only flag: a sync that must not replay entrance animations. */
-.board[data-instant] .cell[data-state="p1"] > svg,
-.board[data-instant] .cell[data-state="p2"] > svg {
+.board[data-instant] .cell[data-occupant="p1"] > svg,
+.board[data-instant] .cell[data-occupant="p2"] > svg {
   animation: none;
 }
 
 /* The preview is always the current player's symbol; the board
    carries the turn so CSS can colour it without touching cells. */
-.board[data-turn="p1"] .cell[data-state="empty"] > svg {
+.board[data-turn="p1"] .cell[data-occupant="empty"] > svg {
   color: var(--p1);
 }
 
-.board[data-turn="p2"] .cell[data-state="empty"] > svg {
+.board[data-turn="p2"] .cell[data-occupant="empty"] > svg {
   color: var(--p2);
 }
 
-#app[data-view="game"] .board:not([data-finished]):not([data-busy]) .cell[data-state="empty"]:hover {
+#app[data-view="game"] .board:not([data-finished]):not([data-busy]) .cell[data-occupant="empty"]:hover {
   background: var(--color-accent-soft);
   border-color: var(--color-accent);
   transform: translateY(-2px);
 }
 
-#app[data-view="game"] .board:not([data-finished]):not([data-busy]) .cell[data-state="empty"]:active {
+#app[data-view="game"] .board:not([data-finished]):not([data-busy]) .cell[data-occupant="empty"]:active {
   transform: translateY(0) scale(0.97);
 }
 
-#app[data-view="game"] .board:not([data-finished]):not([data-busy]) .cell[data-state="empty"]:hover > svg,
-#app[data-view="game"] .board:not([data-finished]):not([data-busy]) .cell[data-state="empty"]:focus-visible > svg {
+#app[data-view="game"] .board:not([data-finished]):not([data-busy]) .cell[data-occupant="empty"]:hover > svg,
+#app[data-view="game"] .board:not([data-finished]):not([data-busy]) .cell[data-occupant="empty"]:focus-visible > svg {
   opacity: 0.3;
 }
 
@@ -147,7 +147,7 @@
   cursor: default;
 }
 
-#app[data-view="replay"] .cell[data-state="empty"] > svg {
+#app[data-view="replay"] .cell[data-occupant="empty"] > svg {
   display: none;
 }
 
@@ -161,8 +161,8 @@
   opacity: 1;
 }
 
-.board[data-finished] .cell[data-state="p1"]:not([data-win]),
-.board[data-finished] .cell[data-state="p2"]:not([data-win]) {
+.board[data-finished] .cell[data-occupant="p1"]:not([data-win]),
+.board[data-finished] .cell[data-occupant="p2"]:not([data-win]) {
   color: var(--color-muted);
 }
 
