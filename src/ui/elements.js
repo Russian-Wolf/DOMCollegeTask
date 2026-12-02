@@ -115,6 +115,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
   }
 
   return {
+    boardMode,
     root, app, board, cells, winLine, status, undo, restart,
     replayBar, replayBack, replayToggle, replayForward, replayExit,
     settingsOpen, settingsDialog, settingsClose,
