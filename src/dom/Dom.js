@@ -234,6 +234,11 @@ export class DomElement {
     this.element.id = value
   }
 
+  /** @returns {DOMRect} */
+  rect() {
+    return this.element.getBoundingClientRect()
+  }
+
   /** @param {...(DomElement | Element)} children */
   append(...children) {
     this.element.append(...children.map(child => child instanceof DomElement ? child.element : child))
