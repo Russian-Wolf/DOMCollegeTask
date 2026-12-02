@@ -112,6 +112,12 @@
   animation: symbol-pop 180ms ease-out;
 }
 
+/* Render-only flag: a sync that must not replay entrance animations. */
+.board[data-instant] .cell[data-state="p1"] > svg,
+.board[data-instant] .cell[data-state="p2"] > svg {
+  animation: none;
+}
+
 /* The preview is always the current player's symbol; the board
    carries the turn so CSS can colour it without touching cells. */
 .board[data-turn="p1"] .cell[data-state="empty"] > svg {
@@ -179,86 +185,42 @@
 
 /* ---------- Winning line ---------- */
 
+/* A transparent drawing sheet over the board. The template is hidden; render
+   clones it once per winning line and drops the id. */
 .board__win-line {
-  --line-angle: 0deg;
-  --line-origin: 50%;
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 76%;
-  height: 0.4rem;
-  transform: translate(-50%, -50%) rotate(var(--line-angle));
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-.board__win-line::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: var(--win-color, var(--color-accent));
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-surface) 78%, transparent),
-    0 0 14px color-mix(in srgb, var(--win-color, var(--color-accent)) 50%, transparent);
-  transform-origin: var(--line-origin) 50%;
-  animation: win-line-grow 260ms ease-out both;
-}
-
-.board__win-line[data-line="none"],
-.board__win-line:not([data-line]) {
+#win-line {
   display: none;
 }
 
-.board__win-line[data-line="row-0"] {
-  top: 16.7%;
+/* One drawn segment: the winning cell centre to one end of the line. */
+.board__win-line__segment {
+  fill: none;
+  stroke: var(--win-color, var(--color-accent));
+  stroke-width: 0.4rem;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: win-line-grow 260ms ease-out both;
 }
 
-.board__win-line[data-line="row-1"] {
-  top: 50%;
-}
-
-.board__win-line[data-line="row-2"] {
-  top: 83.3%;
-}
-
-.board__win-line[data-line^="col-"] {
-  --line-angle: 90deg;
-  top: 50%;
-}
-
-.board__win-line[data-line="col-0"] {
-  left: 16.7%;
-}
-
-.board__win-line[data-line="col-1"] {
-  left: 50%;
-}
-
-.board__win-line[data-line="col-2"] {
-  left: 83.3%;
-}
-
-.board__win-line[data-line="diag-0"],
-.board__win-line[data-line="diag-1"] {
-  width: 100%;
-}
-
-.board__win-line[data-line="diag-0"] {
-  --line-angle: 45deg;
-}
-
-.board__win-line[data-line="diag-1"] {
-  --line-angle: -45deg;
+.board[data-instant] .board__win-line__segment {
+  animation: none;
+  stroke-dashoffset: 0;
 }
 
 @keyframes win-line-grow {
   from {
-    opacity: 0;
-    transform: scaleX(0);
+    stroke-dashoffset: 1;
   }
   to {
-    opacity: 1;
-    transform: scaleX(1);
+    stroke-dashoffset: 0;
   }
 }
 

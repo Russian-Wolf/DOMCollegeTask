@@ -91,7 +91,10 @@
           <button type="button" class="cell" data-index="8" data-state="empty" aria-label="Row 3, column 3">
             <svg aria-hidden="true"><use href="#sym-x"></use></svg>
           </button>
-          <div class="board__win-line" id="win-line" aria-hidden="true"></div>
+          <svg class="board__win-line" id="win-line" aria-hidden="true">
+            <line class="board__win-line__segment"></line>
+            <line class="board__win-line__segment"></line>
+          </svg>
         </div>
 
         <div class="board-actions">
