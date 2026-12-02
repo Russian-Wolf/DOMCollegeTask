@@ -59,6 +59,17 @@
   --win-soft: var(--p2-soft);
 }
 
+/* Visual mirror of the hovered / focused cell label. The line height is
+   reserved while the text is empty, so the action row below never jumps. */
+.board-readout {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-muted);
+}
+
 /* ---------- Cells ---------- */
 
 .cell {

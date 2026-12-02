@@ -59,6 +59,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
     .sort((a, b) => Number(a.data.get('index')) - Number(b.data.get('index')))
   const winLine = getRequired('#win-line')
   const status = getRequired('#status')
+  const boardReadout = getRequired('#board-readout')
   const undo = getRequired('#undo')
   const restart = getRequired('#restart')
   const replayBar = getRequired('#replay-bar')
@@ -116,7 +117,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
 
   return {
     boardMode,
-    root, app, board, cells, winLine, status, undo, restart,
+    root, app, board, cells, winLine, status, boardReadout, undo, restart,
     replayBar, replayBack, replayToggle, replayForward, replayExit,
     settingsOpen, settingsDialog, settingsClose,
     settings, firstPlayerInputs, opponentInputs, themeInputs, difficulty,
