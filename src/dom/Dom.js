@@ -177,6 +177,36 @@ class ClassGroup {
   }
 }
 
+class StyleGroup {
+  /** @param {DomElement} owner */
+  constructor(owner) {
+    this.owner = owner
+  }
+
+  /**
+   * @param {string} name
+   * @param {unknown} [value]
+   */
+  add(name, value) {
+    const style = /** @type {HTMLElement | SVGElement} */ (this.owner.element).style
+    style.setProperty(name, value === undefined ? '' : String(value))
+    return this.owner
+  }
+
+  /** @param {...string} names */
+  remove(...names) {
+    const style = /** @type {HTMLElement | SVGElement} */ (this.owner.element).style
+    for (const name of names) style.removeProperty(name)
+    return this.owner
+  }
+
+  /** @param {string} name */
+  get(name) {
+    const style = /** @type {HTMLElement | SVGElement} */ (this.owner.element).style
+    return style.getPropertyValue(name)
+  }
+}
+
 export class DomElement {
   /** @param {Element} element */
   constructor(element) {
@@ -184,6 +214,7 @@ export class DomElement {
     this.attr = new AttrGroup(this)
     this.data = new DataGroup(this)
     this.class = new ClassGroup(this)
+    this.style = new StyleGroup(this)
   }
 
   get text() {
