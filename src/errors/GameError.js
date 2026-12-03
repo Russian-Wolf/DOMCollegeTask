@@ -80,6 +80,8 @@ export class GameError extends CustomError {
   ])
 
   /**
+   * Validates an arbitrary value, so the input is deliberately untyped.
+   * @param {any} move
    * @param {object} [game]
    */
   static assertPoint(move, game) {

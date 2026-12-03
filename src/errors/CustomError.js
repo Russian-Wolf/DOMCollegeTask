@@ -126,6 +126,12 @@ export class CustomError extends Error {
     return new BooleanSchema(this)
   }
 
+  /**
+   * @param {unknown} value
+   * @param {string} field
+   * @param {string} expected
+   * @param {object} [extra]
+   */
   static checkDefined(value, field, expected, extra) {
     if (value === undefined) {
       throw new this({ ...extra, reason: 'missing-field', field, value, expected })

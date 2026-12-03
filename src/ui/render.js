@@ -199,7 +199,7 @@ export function renderBoard(options) {
     const occupant = game.cellAt(point)?.player ?? 'empty'
     cell.data.add('occupant', occupant)
 
-    const won = game.winLines?.some(line => line.some(entry => entry.x === point.x && entry.y === point.y)) ?? false
+    const won = game.winLines?.some(line => line.some(entry => samePoint(entry, point))) ?? false
     cell.data.toggle('win', won)
 
     if (occupant !== 'empty' || blocked) cell.attr.add('aria-disabled', 'true')

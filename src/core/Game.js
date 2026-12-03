@@ -209,6 +209,16 @@ export function countCells(bounds) {
 }
 
 /**
+ * Cell order for a stable line: left to right, then bottom to top.
+ * @param {Point} a
+ * @param {Point} b
+ * @returns {number}
+ */
+function byPosition(a, b) {
+  return a.x - b.x || a.y - b.y
+}
+
+/**
  * @returns {GameOptions}
  */
 function makeDefaultOptions() {
@@ -363,11 +373,11 @@ export class Game {
         }
       }
       if (line.length < this.winLength) continue
-      line.sort((a, b) => a.x - b.x || a.y - b.y)
+      line.sort(byPosition)
       lines.push(line)
     }
     if (lines.length === 0) return null
-    lines.sort((a, b) => a[0].x - b[0].x || a[0].y - b[0].y)
+    lines.sort((a, b) => byPosition(a[0], b[0]))
     return { winner: player, winLines: lines }
   }
 
@@ -422,7 +432,8 @@ export class Game {
   }
 
   /**
-   * @param {Point[]} moves
+   * A stored log may hold anything; bad entries are reported, not assumed away.
+   * @param {Array} moves
    */
   playMoves(moves) {
     ARRAY.check(moves, 'moves', { game: this })

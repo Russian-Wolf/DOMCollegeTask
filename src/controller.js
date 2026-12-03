@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js'
 import { Game, resolveFirstPlayer } from './core/Game.js'
+import { CustomDOMError as CDE } from './errors/CustomDOMError.js'
 import { applyColors, applyTheme, pointOfIndex, renderBoard, renderStatus } from './ui/render.js'
 
 /** @typedef {import('./config.js').DefaultSettings} Settings */
@@ -45,8 +46,17 @@ export function createController({ dom, elements, catalog }) {
    * @returns {Point | null}
    */
   function pointOfCell(cell) {
-    const index = Number(cell.data.get('index'))
-    if (!Number.isInteger(index)) return null
+    const raw = cell.data.get('index')
+    const index = Number(raw)
+    if (!Number.isInteger(index) || index < 0 || index >= elements.cells.length) {
+      throw new CDE({
+        reason: 'invalid-value',
+        field: 'data-index',
+        value: raw,
+        expected: `0..${elements.cells.length - 1}`,
+        parent: '#board',
+      })
+    }
     const { boardMode } = elements
     if (!boardMode.finite) return null
     return pointOfIndex(index, boardMode)
@@ -142,19 +152,19 @@ export function createController({ dom, elements, catalog }) {
   }
 
   /**
+   * The cell holding the event target, or null for the board's own surface.
    * @param {Event} event
    * @returns {DomElement | null}
    */
-  function pointAt(event) {
+  function cellFromEvent(event) {
     const target = /** @type {Element | null} */ (event.target)
-    const cell = target === null ? null : target.closest('[data-index]')
-    return cell === null ? null : dom.wrap(cell)
+    if (target === null) return null
+    return elements.cells.find(cell => cell.contains(target)) ?? null
   }
 
   function blurBoardFocus() {
     const focused = elements.board.qs(':focus')
-    if (focused === null) return
-    /** @type {HTMLElement} */ (focused.element).blur()
+    if (focused !== null) focused.blur()
   }
 
   /**
@@ -162,14 +172,14 @@ export function createController({ dom, elements, catalog }) {
    * @returns {boolean}
    */
   function isInsideBoard(target) {
-    return target instanceof Element && elements.board.element.contains(target)
+    return target instanceof Element && elements.board.contains(target)
   }
 
   function bindReadout() {
     dom.delegate(elements.board, '[data-index]', 'pointerover', (event, cell) => showReadout(cell))
     dom.delegate(elements.board, '[data-index]', 'focusin', (event, cell) => showReadout(cell))
     elements.app.on('pointermove', (event) => {
-      const cell = pointAt(event)
+      const cell = cellFromEvent(event)
       const previous = mirroredCell
       blurBoardFocus()
       if (cell !== null) showReadout(cell)

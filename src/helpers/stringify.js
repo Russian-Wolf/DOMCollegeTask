@@ -233,7 +233,7 @@ class ValueStringifier {
 
   // WeakMap, WeakSet
   formatWeak(_value, meta) {
-    // Label-only for now, TBD in v3: probe extraction with potential keys supplied.
+    // Label only: the entries of a weak collection are not readable.
     return `[${meta.label}]`
   }
 

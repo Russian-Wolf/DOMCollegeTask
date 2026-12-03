@@ -1,5 +1,11 @@
 import { CustomError } from './CustomError.js'
 
+/**
+ * Report a caught error the way the caller asks for.
+ * @param {unknown} error
+ * @param {string} [mode] One of 'throw', 'console.error', 'console.log', 'swallow'.
+ * @returns {unknown} The error for the logging modes, null for swallow; throws for 'throw'.
+ */
 export function handleError(error, mode = 'throw') {
   let handlerErrData
   switch (mode) {

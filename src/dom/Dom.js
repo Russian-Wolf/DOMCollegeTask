@@ -27,6 +27,7 @@ class AttrGroup {
   /** @param {Record<string, unknown>} [values] */
   set(values = {}) {
     const element = this.owner.element
+    // Validate every name before removing anything; the attribute is discarded.
     for (const name of Object.keys(values)) element.ownerDocument.createAttribute(name)
     for (const name of element.getAttributeNames()) element.removeAttribute(name)
     return this.append(values)
@@ -97,6 +98,7 @@ class DataGroup {
   /** @param {Record<string, unknown>} [values] */
   set(values = {}) {
     const element = this.owner.element
+    // Validate every key on a scratch SVG dataset before clearing anything.
     const probe = /** @type {SVGElement} */ (element.ownerDocument.createElementNS(SVG_NS, 'svg'))
     for (const key of Object.keys(values)) probe.dataset[key] = ''
     const dataset = this.dataset
@@ -317,6 +319,18 @@ export class DomElement {
     /** @type {HTMLElement | SVGElement} */ (this.element).focus()
   }
 
+  blur() {
+    /** @type {HTMLElement | SVGElement} */ (this.element).blur()
+  }
+
+  /**
+   * @param {Node} node
+   * @returns {boolean}
+   */
+  contains(node) {
+    return this.element.contains(node)
+  }
+
   remove() {
     this.element.remove()
   }
@@ -410,6 +424,7 @@ export class Dom {
    */
   delegate(root, selector, type, handler) {
     const rootEl = root instanceof DomElement ? root.element : root
+    // Validate the selector now: a bad one throws here, not on the first event.
     rootEl.querySelector(selector)
     rootEl.addEventListener(type, (event) => {
       const target = /** @type {Element | null} */ (event.target)
