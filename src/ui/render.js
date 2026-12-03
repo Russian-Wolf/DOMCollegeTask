@@ -209,7 +209,9 @@ export function renderBoard(options) {
     const column = point.x + 1
     const position = `Row ${row}, column ${column}`
     const symbolId = settings.symbols[occupant === 'empty' ? game.turn : occupant]
-    cell.attr.add('aria-label', occupant === 'empty' ? position : `${symbolName(catalog, symbolId)}, ${position}`)
+    const symbolText = occupant === 'empty' ? '' : `${symbolName(catalog, symbolId)}, `
+    cell.attr.add('aria-label', `${symbolText}${position}`)
+    cell.data.add('position', `${symbolText}Row: ${row} | Column: ${column}`)
 
     const use = cell.qs('use')
     if (use !== null) use.attr.add('href', symbolHref(symbolId))
