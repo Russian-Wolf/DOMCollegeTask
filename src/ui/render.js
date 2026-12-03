@@ -9,7 +9,7 @@ import { symbolHref, symbolName } from './symbols.js'
 /** @typedef {import('../core/Game.js').Point} Point */
 /** @typedef {import('../core/Game.js').player} player */
 
-/** @typedef {{ symbols: Record<string, string> }} RenderSettings */
+/** @typedef {{ symbols: { p1: string, p2: string } }} RenderSettings */
 /** @typedef {{ opponent: 'human' | 'bot' }} RenderMatch */
 /** @typedef {'game' | 'replay'} ViewMode */
 

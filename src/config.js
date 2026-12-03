@@ -30,8 +30,8 @@ const roleNames = {
  * @property {'p1' | 'p2' | 'random'} firstPlayer
  * @property {'human' | 'bot'} opponent
  * @property {'lose' | 'easy' | 'medium' | 'hard' | 'impossible'} difficulty
- * @property {Record<string, string>} symbols
- * @property {Record<string,string>} colors
+ * @property {{ p1: string, p2: string }} symbols
+ * @property {{ p1: string, p2: string }} colors
  */
 
 /**
