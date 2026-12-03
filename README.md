@@ -41,7 +41,7 @@ The MVP is playable; the remaining v1 features are planned but **not implemented
 - Symbols are display only; statistics rows show role text plus the current symbol.
 - **One-way rendering:** the DOM is never the source of truth; state changes render, and a single controller owns every listener.
 - CSS owns appearance, keyed off `data-*` hooks and native state; no class-name hooks, no `innerHTML` for data.
-- Appearance will apply live; match settings apply from the next game.
+- Appearance will apply when you choose **Done**; match settings apply from the next game.
 
 ## AI usage disclosure
 
