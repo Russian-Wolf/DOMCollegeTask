@@ -1,18 +1,21 @@
 import { CONFIG } from './config.js'
 import { Game, resolveFirstPlayer } from './core/Game.js'
-import { applyColors, applyTheme, renderBoard, renderStatus } from './ui/render.js'
+import { applyColors, applyTheme, pointOfIndex, renderBoard, renderStatus } from './ui/render.js'
 
 /** @typedef {import('./config.js').DefaultSettings} Settings */
 /** @typedef {ReturnType<typeof import('./ui/elements.js').getElements>} Elements */
 /** @typedef {import('./ui/symbols.js').CatalogEntry} CatalogEntry */
+/** @typedef {import('./dom/Dom.js').Dom} Dom */
+/** @typedef {import('./dom/Dom.js').DomElement} DomElement */
+/** @typedef {import('./core/Game.js').Point} Point */
 /** @typedef {{ opponent: Settings['opponent'], difficulty: Settings['difficulty'], gameId: number }} Match */
 /** @typedef {{ mode: 'game' | 'replay', replay: null }} View */
 
 /**
- * @param {{ elements: Elements, catalog: CatalogEntry[] }} options
+ * @param {{ dom: Dom, elements: Elements, catalog: CatalogEntry[] }} options
  * @returns {{ start: () => void }}
  */
-export function createController({ elements, catalog }) {
+export function createController({ dom, elements, catalog }) {
   /** @type {Settings} */
   let settings = { ...CONFIG.defaultSettings }
   /** @type {Game | null} */
@@ -22,30 +25,99 @@ export function createController({ elements, catalog }) {
   /** @type {View} */
   let view = { mode: 'game', replay: null }
   let gameId = 0
-
-  // TBD, stubs for now
-  /* eslint-disable no-unused-vars */
   let resultRecorded = false
   /** @type {number | null} */
   let botTimer = null
+  /** @type {DomElement | null} */
+  let mirroredCell = null
 
   function scheduleBot() {}
 
   function cancelBot() {}
-  /* eslint-enable no-unused-vars */
+
+  // Placeholder: the guard is real, TBD at persistence stage.
+  function recordResult() {
+    resultRecorded = true
+  }
+
+  /**
+   * @param {DomElement} cell
+   * @returns {Point | null}
+   */
+  function pointOfCell(cell) {
+    const index = Number(cell.data.get('index'))
+    if (!Number.isInteger(index)) return null
+    const { boardMode } = elements
+    if (!boardMode.finite) return null
+    return pointOfIndex(index, boardMode)
+  }
+
+  /** @param {DomElement} cell */
+  function showReadout(cell) {
+    mirroredCell = cell
+    elements.boardReadout.text = cell.data.get('position') ?? ''
+  }
+
+  function clearReadout() {
+    mirroredCell = null
+    elements.boardReadout.text = ''
+  }
+
+  function refreshReadout() {
+    if (mirroredCell === null) return
+    elements.boardReadout.text = mirroredCell.data.get('position') ?? ''
+  }
+
+  function renderGame() {
+    if (game === null || match === null) return
+    renderBoard({ elements, catalog, game, settings, canUndo: false, busy: botTimer !== null, viewMode: view.mode })
+    renderStatus({ elements, game, match, viewMode: view.mode })
+    refreshReadout()
+  }
+
+  function isBotTurn() {
+    return game !== null && match !== null && match.opponent === 'bot' && game.turn === 'p2'
+  }
+
+  function finishGame() {
+    cancelBot()
+    renderGame()
+    if (!resultRecorded) recordResult()
+  }
+
+  /** @param {Point} point */
+  function handleCellClick(point) {
+    if (view.mode !== 'game' || game === null) return
+    if (game.finished) return
+    if (botTimer !== null) return
+    if (game.cellAt(point) !== null) return
+
+    const result = game.play(point)
+    if (!result.ok) return
+
+    if (result.outcome !== null) {
+      finishGame()
+      return
+    }
+
+    renderGame()
+    if (isBotTurn()) scheduleBot()
+  }
 
   function newGame() {
+    cancelBot()
     const firstPlayer = resolveFirstPlayer(settings.firstPlayer)
     match = { opponent: settings.opponent, difficulty: settings.difficulty, gameId: ++gameId }
     game = new Game({ firstPlayer })
     view = { mode: 'game', replay: null }
     elements.app.data.add('view', 'game')
     resultRecorded = false
-    renderBoard({ elements, catalog, game, settings, canUndo: false, busy: false, viewMode: view.mode })
-    renderStatus({ elements, game, match, viewMode: view.mode })
+    renderGame()
+    elements.cells[0].focus()
+    if (isBotTurn()) scheduleBot()
   }
 
-  function bindEvents() {
+  function bindDialogs() {
     elements.infoOpen.on('click', () => {
       elements.infoOpen.focus()
       elements.infoDialog.showModal()
@@ -58,12 +130,69 @@ export function createController({ elements, catalog }) {
     elements.settingsClose.on('click', () => elements.settingsDialog.close())
   }
 
+  function bindBoard() {
+    dom.delegate(elements.board, '[data-index]', 'click', (event, cell) => {
+      const point = pointOfCell(cell)
+      if (point !== null) handleCellClick(point)
+    })
+  }
+
+  function bindRestart() {
+    elements.restart.on('click', newGame)
+  }
+
+  /**
+   * @param {Event} event
+   * @returns {DomElement | null}
+   */
+  function pointAt(event) {
+    const target = /** @type {Element | null} */ (event.target)
+    const cell = target === null ? null : target.closest('[data-index]')
+    return cell === null ? null : dom.wrap(cell)
+  }
+
+  function blurBoardFocus() {
+    const focused = elements.board.qs(':focus')
+    if (focused === null) return
+    /** @type {HTMLElement} */ (focused.element).blur()
+  }
+
+  /**
+   * @param {EventTarget | null} target
+   * @returns {boolean}
+   */
+  function isInsideBoard(target) {
+    return target instanceof Element && elements.board.element.contains(target)
+  }
+
+  function bindReadout() {
+    dom.delegate(elements.board, '[data-index]', 'pointerover', (event, cell) => showReadout(cell))
+    dom.delegate(elements.board, '[data-index]', 'focusin', (event, cell) => showReadout(cell))
+    elements.app.on('pointermove', (event) => {
+      const cell = pointAt(event)
+      blurBoardFocus()
+      if (cell === null) clearReadout()
+      else showReadout(cell)
+    })
+    elements.board.on('pointerleave', clearReadout)
+    elements.board.on('focusout', (event) => {
+      if (isInsideBoard(/** @type {FocusEvent} */ (event).relatedTarget)) return
+      clearReadout()
+    })
+  }
+
+  function bindEvents() {
+    bindDialogs()
+    bindBoard()
+    bindRestart()
+    bindReadout()
+  }
+
   function start() {
     applyTheme(elements.root, settings.theme)
     applyColors(elements.app, settings.colors)
     bindEvents()
     newGame()
-    elements.cells[0].focus()
     elements.infoDialog.showModal()
   }
 
