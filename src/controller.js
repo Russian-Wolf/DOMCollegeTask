@@ -170,9 +170,11 @@ export function createController({ dom, elements, catalog }) {
     dom.delegate(elements.board, '[data-index]', 'focusin', (event, cell) => showReadout(cell))
     elements.app.on('pointermove', (event) => {
       const cell = pointAt(event)
+      const previous = mirroredCell
       blurBoardFocus()
-      if (cell === null) clearReadout()
-      else showReadout(cell)
+      if (cell !== null) showReadout(cell)
+      else if (!isInsideBoard(/** @type {Element | null} */ (event.target))) clearReadout()
+      else if (previous !== null) showReadout(previous)
     })
     elements.board.on('pointerleave', clearReadout)
     elements.board.on('focusout', (event) => {
