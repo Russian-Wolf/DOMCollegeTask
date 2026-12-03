@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js'
 import { Game, resolveFirstPlayer } from './core/Game.js'
 import { CustomDOMError as CDE } from './errors/CustomDOMError.js'
-import { applyColors, applyTheme, pointOfIndex, renderBoard, renderStatus } from './ui/render.js'
+import { applyColors, applyTheme, indexOfPoint, pointOfIndex, renderBoard, renderStatus } from './ui/render.js'
 
 /** @typedef {import('./config.js').DefaultSettings} Settings */
 /** @typedef {ReturnType<typeof import('./ui/elements.js').getElements>} Elements */
@@ -78,11 +78,36 @@ export function createController({ dom, elements, catalog }) {
     elements.boardReadout.text = mirroredCell.data.get('position') ?? ''
   }
 
-  function renderGame() {
+  /**
+   * @returns {boolean}
+   */
+  function canUndo() {
+    return view.mode === 'game' && game !== null && !game.finished && game.moves.length > 0
+  }
+
+  /**
+   * @param {Point} point
+   */
+  function focusCell(point) {
+    const { boardMode } = elements
+    if (!boardMode.finite) return
+    const cell = elements.cells[indexOfPoint(point, boardMode)]
+    if (cell !== undefined) cell.focus()
+  }
+
+  function renderGame({ animate = true } = {}) {
     if (game === null || match === null) return
-    renderBoard({ elements, catalog, game, settings, canUndo: false, busy: botTimer !== null, viewMode: view.mode })
+    renderBoard({ elements, catalog, game, settings, canUndo: canUndo(), busy: botTimer !== null, viewMode: view.mode, animate })
     renderStatus({ elements, game, match, viewMode: view.mode })
     refreshReadout()
+  }
+
+  function undo() {
+    if (game === null || !canUndo()) return
+    const removed = game.moves.at(-1)
+    game.undo()
+    renderGame()
+    if (!canUndo() && removed !== undefined) focusCell(removed)
   }
 
   function isBotTurn() {
@@ -151,6 +176,10 @@ export function createController({ dom, elements, catalog }) {
     elements.restart.on('click', newGame)
   }
 
+  function bindUndo() {
+    elements.undo.on('click', undo)
+  }
+
   /**
    * The cell holding the event target, or null for the board's own surface.
    * @param {Event} event
@@ -197,6 +226,7 @@ export function createController({ dom, elements, catalog }) {
     bindDialogs()
     bindBoard()
     bindRestart()
+    bindUndo()
     bindReadout()
   }
 
