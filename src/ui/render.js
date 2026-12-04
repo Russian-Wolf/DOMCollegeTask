@@ -1,16 +1,35 @@
 import { CONFIG } from '../config.js'
-import { symbolHref, symbolName } from './symbols.js'
+import { getCountStr } from '../helpers/useful.js'
+import { createIcon, symbolHref, symbolName } from './symbols.js'
 
 /** @typedef {import('../dom/Dom.js').DomElement} DomElement */
+/** @typedef {import('../dom/Dom.js').Dom} Dom */
 /** @typedef {import('./symbols.js').CatalogEntry} CatalogEntry */
 /** @typedef {import('./elements.js').BoardMode} BoardMode */
 /** @typedef {import('../core/Game.js').Game} Game */
 /** @typedef {import('../core/Game.js').Cell} Cell */
 /** @typedef {import('../core/Game.js').Point} Point */
 /** @typedef {import('../core/Game.js').player} player */
+/** @typedef {import('../config.js').DefaultSettings} Settings */
+
+/** @typedef {'human' | 'bot'} opponent */
+/** @typedef {player | 'tie'} result */
+/** @typedef {{ total: number, wins: { p1: number, p2: number }, ties: number }} Stats */
+/** @typedef {{ opponent: opponent, symbols: { p1: string, p2: string } }} PanelSettings */
+
+/**
+ * One stored history row, newest first.
+ * @typedef {object} HistoryEntry
+ * @property {result} result
+ * @property {Array<{ x: number, y: number }>} moves
+ * @property {player} firstPlayer
+ * @property {number} at
+ * @property {opponent} opponent
+ * @property {Settings['difficulty'] | null} difficulty
+ */
 
 /** @typedef {{ symbols: { p1: string, p2: string } }} RenderSettings */
-/** @typedef {{ opponent: 'human' | 'bot' }} RenderMatch */
+/** @typedef {{ opponent: opponent }} RenderMatch */
 /** @typedef {'game' | 'replay'} viewMode */
 
 /**
@@ -24,6 +43,38 @@ import { symbolHref, symbolName } from './symbols.js'
  * @property {DomElement} status
  * @property {DomElement} undo
  * @property {DomElement} restart
+ */
+
+/**
+ * @typedef {object} PanelElements
+ * @property {DomElement} p1Label
+ * @property {DomElement} p1Name
+ * @property {DomElement} p1Meter
+ * @property {DomElement} p1Winrate
+ * @property {DomElement} p2Label
+ * @property {DomElement} p2Name
+ * @property {DomElement} p2Meter
+ * @property {DomElement} p2Winrate
+ * @property {DomElement} statsMeta
+ * @property {DomElement} history
+ */
+
+/**
+ * @typedef {object} FormElements
+ * @property {DomElement[]} firstPlayerInputs
+ * @property {DomElement[]} opponentInputs
+ * @property {DomElement[]} themeInputs
+ * @property {DomElement} difficulty
+ * @property {DomElement} firstP1Label
+ * @property {DomElement} firstP2Label
+ * @property {DomElement} lookP1Label
+ * @property {DomElement} lookP2Label
+ * @property {DomElement} symbolP1Group
+ * @property {DomElement} symbolP2Group
+ * @property {DomElement[]} symbolP1Inputs
+ * @property {DomElement[]} symbolP2Inputs
+ * @property {DomElement} colorP1
+ * @property {DomElement} colorP2
  */
 
 /** @typedef {{ x: number, y: number }} PercentPoint */
@@ -47,6 +98,27 @@ import { symbolHref, symbolName } from './symbols.js'
  * @property {Game} game
  * @property {RenderMatch} match
  * @property {viewMode} viewMode
+ */
+
+/**
+ * @typedef {object} RenderStatsOptions
+ * @property {PanelElements} elements
+ * @property {Stats} stats
+ * @property {PanelSettings} settings
+ */
+
+/**
+ * @typedef {object} RenderHistoryOptions
+ * @property {PanelElements} elements
+ * @property {Dom} dom
+ * @property {HistoryEntry[]} history
+ * @property {RenderSettings} settings
+ */
+
+/**
+ * @typedef {object} RenderSettingsOptions
+ * @property {FormElements} elements
+ * @property {Settings} settings
  */
 
 /**
@@ -127,12 +199,13 @@ function samePoint(a, b) {
  * @param {PercentPoint} end
  */
 function setSegment(segment, origin, end) {
-  segment
-    .attr.add('x1', `${origin.x}%`)
-    .attr.add('y1', `${origin.y}%`)
-    .attr.add('x2', `${end.x}%`)
-    .attr.add('y2', `${end.y}%`)
-    .attr.add('pathLength', '1')
+  segment.attr.append({
+    x1: `${origin.x}%`,
+    y1: `${origin.y}%`,
+    x2: `${end.x}%`,
+    y2: `${end.y}%`,
+    pathLength: '1',
+  })
 }
 
 /**
@@ -224,14 +297,20 @@ export function renderBoard(options) {
 }
 
 /**
+ * @param {opponent} opponent
+ * @param {player} slot
+ * @returns {string}
+ */
+function roleName(opponent, slot) {
+  return CONFIG.roleNames[opponent][slot]
+}
+
+/**
  * @param {RenderStatusOptions} options
  */
 export function renderStatus(options) {
   const { elements, game, match, viewMode } = options
   if (viewMode === 'replay') return
-
-  /** @param {player} slot */
-  const roleName = slot => CONFIG.roleNames[match.opponent][slot]
 
   let text
   /** @type {player | 'tie'} */
@@ -239,7 +318,7 @@ export function renderStatus(options) {
 
   if (game.finished) {
     if (game.winner !== null) {
-      text = `${roleName(game.winner)} wins!`
+      text = `${roleName(match.opponent, game.winner)} wins!`
       tone = game.winner
     }
     else {
@@ -252,10 +331,149 @@ export function renderStatus(options) {
     tone = 'p2'
   }
   else {
-    text = `${roleName(game.turn)}'s turn`
+    text = `${roleName(match.opponent, game.turn)}'s turn`
     tone = game.turn
   }
 
   elements.status.text = text
   elements.status.data.add('tone', tone)
+}
+
+/**
+ * @param {opponent} opponent
+ * @param {result} result
+ * @returns {string}
+ */
+export function resultText(opponent, result) {
+  if (result === 'tie') return 'Tie'
+  return `${roleName(opponent, result)} wins`
+}
+
+/**
+ * @param {Stats} stats
+ * @param {player} slot
+ * @returns {number | null} Whole percentage, 0..100, or null before the first game.
+ */
+function winRate(stats, slot) {
+  return stats.total === 0 ? null : Math.round(stats.wins[slot] / stats.total * 100)
+}
+
+/**
+ * @param {HistoryEntry} entry
+ * @returns {string}
+ */
+function historyMeta(entry) {
+  if (entry.opponent === 'human') return 'Two players'
+  const label = CONFIG.botDifficultyMap[entry.difficulty ?? 'medium'].label
+  return `vs ${roleName(entry.opponent, 'p2')} · ${label}`
+}
+
+/**
+ * @param {DomElement[]} inputs
+ * @param {string} value
+ */
+function setChecked(inputs, value) {
+  for (const input of inputs) input.checked = input.value === value
+}
+
+/**
+ * @param {DomElement} label
+ * @param {string} symbolId
+ */
+function setLabelIcon(label, symbolId) {
+  const use = label.qs('use')
+  if (use !== null) use.attr.add('href', symbolHref(symbolId))
+}
+
+/**
+ * @param {RenderStatsOptions} options
+ */
+export function renderStats(options) {
+  const { elements, stats, settings } = options
+
+  elements.p1Name.text = roleName(settings.opponent, 'p1')
+  elements.p2Name.text = roleName(settings.opponent, 'p2')
+  setLabelIcon(elements.p1Label, settings.symbols.p1)
+  setLabelIcon(elements.p2Label, settings.symbols.p2)
+
+  const p1Rate = winRate(stats, 'p1')
+  const p2Rate = winRate(stats, 'p2')
+  const rateText = rate => (rate === null ? 'N/A' : `${rate}%`)
+  elements.p1Winrate.text = rateText(p1Rate)
+  elements.p2Winrate.text = rateText(p2Rate)
+  elements.p1Meter.style.add('--value', p1Rate ?? 0)
+  elements.p2Meter.style.add('--value', p2Rate ?? 0)
+
+  if (stats.total === 0) {
+    elements.statsMeta.text = 'No games yet.'
+    return
+  }
+  const games = getCountStr(stats, 'game', 'games', s => s.total)
+  const ties = getCountStr(stats, 'tie', 'ties', s => s.ties)
+  elements.statsMeta.text = `${games} · ${ties}`
+}
+
+/**
+ * @param {RenderHistoryOptions} options
+ */
+export function renderHistory(options) {
+  const { elements, dom, history, settings } = options
+
+  if (history.length === 0) {
+    const empty = dom.createElement('li')
+    empty.data.add('empty')
+    empty.text = 'No games yet.'
+    elements.history.replace(empty)
+    return
+  }
+
+  const rows = history.map((entry, index) => {
+    const row = dom.createElement('li')
+    const button = dom.createElement('button')
+    button.attr.add('type', 'button')
+    button.data.append({ result: entry.result, index })
+
+    if (entry.result !== 'tie') button.append(createIcon(dom, settings.symbols[entry.result]))
+
+    const content = dom.createElement('span')
+    const title = dom.createElement('span')
+    title.text = resultText(entry.opponent, entry.result)
+    const meta = dom.createElement('small')
+    meta.text = historyMeta(entry)
+    content.append(title, meta)
+
+    button.append(content)
+    button.disabled = entry.moves.length === 0
+    row.append(button)
+    return row
+  })
+
+  elements.history.replace(...rows)
+}
+
+/**
+ * @param {RenderSettingsOptions} options
+ */
+export function renderSettings(options) {
+  const { elements, settings } = options
+
+  setChecked(elements.firstPlayerInputs, settings.firstPlayer)
+  setChecked(elements.opponentInputs, settings.opponent)
+  setChecked(elements.themeInputs, settings.theme)
+  setChecked(elements.symbolP1Inputs, settings.symbols.p1)
+  setChecked(elements.symbolP2Inputs, settings.symbols.p2)
+
+  elements.difficulty.value = settings.difficulty
+  elements.difficulty.disabled = settings.opponent !== 'bot'
+  elements.colorP1.value = settings.colors.p1
+  elements.colorP2.value = settings.colors.p2
+
+  const p1Name = roleName(settings.opponent, 'p1')
+  const p2Name = roleName(settings.opponent, 'p2')
+  elements.firstP1Label.text = p1Name
+  elements.firstP2Label.text = p2Name
+  elements.lookP1Label.text = p1Name
+  elements.lookP2Label.text = p2Name
+  elements.symbolP1Group.attr.add('aria-label', `${p1Name} symbol`)
+  elements.symbolP2Group.attr.add('aria-label', `${p2Name} symbol`)
 }
