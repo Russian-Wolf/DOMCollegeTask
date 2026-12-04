@@ -7,14 +7,14 @@ import { BooleanSchema } from './errorSchemas/BooleanSchema.js'
 
 /**
  * The reason ids CustomError can render.
- * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode' | (string & {})} CustomErrorReason
+ * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode' | (string & {})} customErrorReason
  */
 
 /**
  * Data accepted by the CustomError constructor.
  * Every key is optional.
  * @typedef {object} CustomErrorData
- * @property {CustomErrorReason} [reason] Template id.
+ * @property {customErrorReason} [reason] Template id.
  * @property {unknown} [field] Field path or label used in the message.
  * @property {unknown} [value] Offending value. Its typeof becomes valueType.
  * @property {unknown} [expected] What was required, shown after Expected.

@@ -478,7 +478,7 @@ export class Game {
     if (error) {
       throw new GE({
         ...error,
-        reason: /** @type {import('../errors/GameError.js').GameErrorReason} */ (error.reason),
+        reason: /** @type {import('../errors/GameError.js').gameErrorReason} */ (error.reason),
         phase: 'load',
         game: this,
       })

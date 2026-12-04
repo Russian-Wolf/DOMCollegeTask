@@ -2,13 +2,13 @@ import { CustomError } from './CustomError.js'
 
 /**
  * Every id that CustomDOMError can render.
- * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode' | 'missing-element' | 'missing-elements' | 'invalid-cell-count' | 'unknown-board-mode'} CustomDOMErrorReason
+ * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode' | 'missing-element' | 'missing-elements' | 'invalid-cell-count' | 'unknown-board-mode'} customDOMErrorReason
  */
 
 /**
  * DOM keys added on top of CustomErrorData.
  * @typedef {object} CustomDOMErrorFields
- * @property {CustomDOMErrorReason} [reason] Selects the message template.
+ * @property {customDOMErrorReason} [reason] Selects the message template.
  * @property {string} [parent] Label of the element or document a query started from.
  */
 

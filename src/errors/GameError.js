@@ -3,13 +3,13 @@ import { isGoodObject } from '../helpers/useful.js'
 
 /**
  * Every id that GameError can render.
- * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode' | 'invalid-point' | 'out-of-bounds' | 'finite-bounds' | 'occupied' | 'finished'} GameErrorReason
+ * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode' | 'invalid-point' | 'out-of-bounds' | 'finite-bounds' | 'occupied' | 'finished'} gameErrorReason
  */
 
 /**
  * Game keys added on top of CustomErrorData.
  * @typedef {object} GameErrorFields
- * @property {GameErrorReason} [reason] Selects the message template.
+ * @property {gameErrorReason} [reason] Selects the message template.
  * @property {'runtime' | 'load'} [phase] A runtime failure or a stored log replay.
  * @property {number} [index] Log index of the failing move. NaN when there is none.
  * @property {unknown} [move] The offending move. The string unknown when not captured.

@@ -11,7 +11,7 @@ import { symbolHref, symbolName } from './symbols.js'
 
 /** @typedef {{ symbols: { p1: string, p2: string } }} RenderSettings */
 /** @typedef {{ opponent: 'human' | 'bot' }} RenderMatch */
-/** @typedef {'game' | 'replay'} ViewMode */
+/** @typedef {'game' | 'replay'} viewMode */
 
 /**
  * Registry fields render uses.
@@ -37,7 +37,7 @@ import { symbolHref, symbolName } from './symbols.js'
  * @property {RenderSettings} settings
  * @property {boolean} canUndo
  * @property {boolean} busy
- * @property {ViewMode} viewMode
+ * @property {viewMode} viewMode
  * @property {boolean} [animate]
  */
 
@@ -46,7 +46,7 @@ import { symbolHref, symbolName } from './symbols.js'
  * @property {RenderElements} elements
  * @property {Game} game
  * @property {RenderMatch} match
- * @property {ViewMode} viewMode
+ * @property {viewMode} viewMode
  */
 
 /**
