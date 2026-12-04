@@ -501,6 +501,7 @@
 .symbol-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
   gap: 0.4rem;
   max-width: 24rem;
   margin-inline: auto;
