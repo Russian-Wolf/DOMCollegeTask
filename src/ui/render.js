@@ -248,7 +248,7 @@ export function renderStatus(options) {
     }
   }
   else if (match.opponent === 'bot' && game.turn === 'p2') {
-    text = 'Bot is thinking…'
+    text = 'Bot is thinking...'
     tone = 'p2'
   }
   else {
