@@ -11,23 +11,11 @@ import { createIcon, symbolHref, symbolName } from './symbols.js'
 /** @typedef {import('../core/Game.js').Point} Point */
 /** @typedef {import('../core/Game.js').player} player */
 /** @typedef {import('../config.js').DefaultSettings} Settings */
-
-/** @typedef {'human' | 'bot'} opponent */
-/** @typedef {player | 'tie'} result */
-/** @typedef {{ total: number, wins: { p1: number, p2: number }, ties: number }} Stats */
+/** @typedef {import('../storage.js').opponent} opponent */
+/** @typedef {import('../storage.js').result} result */
+/** @typedef {import('../storage.js').Stats} Stats */
+/** @typedef {import('../storage.js').HistoryEntry} HistoryEntry */
 /** @typedef {{ opponent: opponent, symbols: { p1: string, p2: string } }} PanelSettings */
-
-/**
- * One stored history row, newest first.
- * @typedef {object} HistoryEntry
- * @property {result} result
- * @property {Array<{ x: number, y: number }>} moves
- * @property {player} firstPlayer
- * @property {number} at
- * @property {opponent} opponent
- * @property {Settings['difficulty'] | null} difficulty
- */
-
 /** @typedef {{ symbols: { p1: string, p2: string } }} RenderSettings */
 /** @typedef {{ opponent: opponent }} RenderMatch */
 /** @typedef {'game' | 'replay'} viewMode */
