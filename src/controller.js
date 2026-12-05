@@ -1,7 +1,17 @@
 import { CONFIG } from './config.js'
 import { Game, resolveFirstPlayer } from './core/Game.js'
 import { CustomDOMError as CDE } from './errors/CustomDOMError.js'
-import { applyColors, applyTheme, indexOfPoint, pointOfIndex, renderBoard, renderStatus } from './ui/render.js'
+import {
+  applyColors,
+  applyTheme,
+  indexOfPoint,
+  pointOfIndex,
+  renderBoard,
+  renderHistory,
+  renderSettings,
+  renderStats,
+  renderStatus,
+} from './ui/render.js'
 
 /** @typedef {import('./config.js').DefaultSettings} Settings */
 /** @typedef {ReturnType<typeof import('./ui/elements.js').getElements>} Elements */
@@ -31,6 +41,9 @@ export function createController({ dom, elements, catalog }) {
   let botTimer = null
   /** @type {DomElement | null} */
   let mirroredCell = null
+  /** @type {Settings['symbols']} */
+  let draftSymbols = { ...settings.symbols }
+  let previewActive = false
 
   function scheduleBot() {}
 
@@ -147,9 +160,153 @@ export function createController({ dom, elements, catalog }) {
     view = { mode: 'game', replay: null }
     elements.app.data.add('view', 'game')
     resultRecorded = false
-    renderGame()
+    renderGame({ animate: false })
     elements.cells[0].focus()
     if (isBotTurn()) scheduleBot()
+  }
+
+  /**
+   * @param {DomElement[]} inputs
+   * @param {string} field
+   * @returns {string}
+   */
+  function checkedValue(inputs, field) {
+    const input = inputs.find(candidate => candidate.checked)
+    if (input === undefined) {
+      throw new CDE({
+        reason: 'invalid-value',
+        field,
+        value: null,
+        expected: 'one checked radio',
+        parent: '#settings',
+      })
+    }
+    return input.value
+  }
+
+  /**
+   * The controls are static markup, so their values are the settings literals.
+   * @returns {Settings}
+   */
+  function readSettingsForm() {
+    return /** @type {Settings} */ ({
+      firstPlayer: checkedValue(elements.firstPlayerInputs, 'first-player'),
+      opponent: checkedValue(elements.opponentInputs, 'opponent'),
+      difficulty: elements.difficulty.value,
+      theme: checkedValue(elements.themeInputs, 'theme'),
+      symbols: {
+        p1: checkedValue(elements.symbolP1Inputs, 'symbol-p1'),
+        p2: checkedValue(elements.symbolP2Inputs, 'symbol-p2'),
+      },
+      colors: {
+        p1: elements.colorP1.value,
+        p2: elements.colorP2.value,
+      },
+    })
+  }
+
+  function applySettings() {
+    applyTheme(elements.root, settings.theme)
+    applyColors(elements.app, settings.colors)
+    renderGame({ animate: false })
+    renderStats({ elements, stats: CONFIG.initialStats, settings })
+    renderHistory({ elements, dom, history: [], settings })
+  }
+
+  function previewColors() {
+    previewActive = true
+    applyColors(elements.app, {
+      p1: elements.colorP1.value,
+      p2: elements.colorP2.value,
+    })
+  }
+
+  function previewTheme() {
+    previewActive = true
+    const theme = /** @type {Settings['theme']} */ (checkedValue(elements.themeInputs, 'theme'))
+    applyTheme(elements.root, theme)
+  }
+
+  function previewSymbols() {
+    if (game === null) return
+    previewActive = true
+    const symbols = { ...draftSymbols }
+    renderBoard({
+      elements,
+      catalog,
+      game,
+      settings: { symbols },
+      canUndo: canUndo(),
+      busy: botTimer !== null,
+      viewMode: view.mode,
+      animate: false,
+    })
+    refreshReadout()
+    renderStats({ elements, stats: CONFIG.initialStats, settings: { opponent: settings.opponent, symbols } })
+    renderHistory({ elements, dom, history: [], settings: { symbols } })
+  }
+
+  function handleSettingsDone() {
+    settings = readSettingsForm()
+    previewActive = false
+    applySettings()
+    elements.settingsDialog.close()
+  }
+
+  function revertPreview() {
+    if (!previewActive) return
+    previewActive = false
+    applySettings()
+  }
+
+  function closeSettings() {
+    revertPreview()
+    elements.settingsDialog.close()
+  }
+
+  function openSettings() {
+    previewActive = false
+    draftSymbols = { ...settings.symbols }
+    renderSettings({ elements, settings })
+    elements.settingsOpen.focus()
+    elements.settingsDialog.showModal()
+  }
+
+  function syncSymbolGroups() {
+    renderSettings({
+      elements,
+      settings: { ...readSettingsForm(), symbols: { ...draftSymbols } },
+    })
+    previewSymbols()
+  }
+
+  /**
+   * @param {'p1' | 'p2'} slot
+   * @param {string} picked
+   */
+  function swapSymbols(slot, picked) {
+    const other = slot === 'p1' ? 'p2' : 'p1'
+    if (picked === draftSymbols[other]) draftSymbols[other] = draftSymbols[slot]
+    draftSymbols[slot] = picked
+    syncSymbolGroups()
+  }
+
+  /**
+   * @param {DomElement} dialog
+   * @param {() => void} [beforeClose]
+   */
+  function bindBackdropClose(dialog, beforeClose) {
+    /** @param {MouseEvent} event */
+    function onBackdropClick(event) {
+      if (event.target !== dialog.element) return
+      const box = dialog.rect()
+      const inside = event.clientX >= box.left && event.clientX <= box.right
+        && event.clientY >= box.top && event.clientY <= box.bottom
+      if (inside) return
+      beforeClose?.()
+      dialog.close()
+    }
+    dialog.on('click', onBackdropClick)
   }
 
   function bindDialogs() {
@@ -158,11 +315,22 @@ export function createController({ dom, elements, catalog }) {
       elements.infoDialog.showModal()
     })
     elements.infoClose.on('click', () => elements.infoDialog.close())
-    elements.settingsOpen.on('click', () => {
-      elements.settingsOpen.focus()
-      elements.settingsDialog.showModal()
+    elements.infoDismiss.on('click', () => elements.infoDialog.close())
+    elements.settingsOpen.on('click', openSettings)
+    elements.settingsCancel.on('click', closeSettings)
+    elements.settingsClose.on('click', handleSettingsDone)
+    elements.settingsDialog.on('cancel', revertPreview)
+    elements.settingsDialog.on('close', revertPreview)
+    bindBackdropClose(elements.settingsDialog, revertPreview)
+    bindBackdropClose(elements.infoDialog)
+  }
+
+  function bindSettingsForm() {
+    dom.delegate(elements.settings, 'input[name="symbol-p1"], input[name="symbol-p2"]', 'change', (event, input) => {
+      swapSymbols(input.attr.get('name') === 'symbol-p1' ? 'p1' : 'p2', input.value)
     })
-    elements.settingsClose.on('click', () => elements.settingsDialog.close())
+    dom.delegate(elements.settings, 'input[name="theme"]', 'change', previewTheme)
+    dom.delegate(elements.settings, 'input[type="color"]', 'input', previewColors)
   }
 
   function bindBoard() {
@@ -224,6 +392,7 @@ export function createController({ dom, elements, catalog }) {
 
   function bindEvents() {
     bindDialogs()
+    bindSettingsForm()
     bindBoard()
     bindRestart()
     bindUndo()

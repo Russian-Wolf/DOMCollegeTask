@@ -262,6 +262,7 @@ export function renderBoard(options) {
   board.data.toggle('finished', game.finished)
   board.data.toggle('busy', Boolean(busy))
   board.data.toggle('instant', !animate)
+  board.data.toggle('instantPreview', !animate)
   if (game.winner === null) board.data.remove('winner')
   else board.data.add('winner', game.winner)
 
@@ -294,6 +295,12 @@ export function renderBoard(options) {
 
   elements.restart.hidden = !game.finished || viewMode === 'replay'
   elements.undo.disabled = !canUndo
+
+  if (!animate) {
+    // Forces styles to compute right away.
+    board.rect()
+    board.data.remove('instantPreview')
+  }
 }
 
 /**

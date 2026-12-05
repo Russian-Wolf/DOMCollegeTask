@@ -70,6 +70,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
   const settingsOpen = getRequired('#settings-open')
   const settingsDialog = getRequired('#settings-dialog')
   const settingsClose = getRequired('#settings-close')
+  const settingsCancel = getRequired('#settings-cancel')
   const settings = getRequired('#settings')
   const firstPlayerInputs = getAllRequired(settings, 'input[name="first-player"]')
   const opponentInputs = getAllRequired(settings, 'input[name="opponent"]')
@@ -103,6 +104,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
   const infoOpen = getRequired('#info-open')
   const infoDialog = getRequired('#info-dialog')
   const infoClose = getRequired('#info-close')
+  const infoDismiss = getRequired('#info-dismiss')
   const sprite = getRequired('#sprite')
 
   if (boardMode.finite && cells.length !== boardMode.rows * boardMode.cols) {
@@ -119,7 +121,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
     boardMode,
     root, app, board, cells, winLine, status, boardReadout, undo, restart,
     replayBar, replayBack, replayToggle, replayForward, replayExit,
-    settingsOpen, settingsDialog, settingsClose,
+    settingsOpen, settingsDialog, settingsClose, settingsCancel,
     settings, firstPlayerInputs, opponentInputs, themeInputs, difficulty,
     firstP1Label, firstP2Label, lookP1Label, lookP2Label,
     symbolP1Group, symbolP2Group, symbolP1Inputs, symbolP2Inputs,
@@ -128,7 +130,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
     p2Label, p2Name, p2Meter, p2Winrate,
     statsMeta, history,
     resetDialog, resetMessage, resetCancel, resetConfirm,
-    infoOpen, infoDialog, infoClose,
+    infoOpen, infoDialog, infoClose, infoDismiss,
     sprite,
   }
 }
