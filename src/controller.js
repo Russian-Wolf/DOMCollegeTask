@@ -309,11 +309,13 @@ export function createController({ dom, elements, catalog }) {
     dialog.on('click', onBackdropClick)
   }
 
+  function openInfo() {
+    elements.infoOpen.focus()
+    elements.infoDialog.showModal()
+  }
+
   function bindDialogs() {
-    elements.infoOpen.on('click', () => {
-      elements.infoOpen.focus()
-      elements.infoDialog.showModal()
-    })
+    elements.infoOpen.on('click', openInfo)
     elements.infoClose.on('click', () => elements.infoDialog.close())
     elements.infoDismiss.on('click', () => elements.infoDialog.close())
     elements.settingsOpen.on('click', openSettings)
@@ -333,11 +335,17 @@ export function createController({ dom, elements, catalog }) {
     dom.delegate(elements.settings, 'input[type="color"]', 'input', previewColors)
   }
 
+  /**
+   * @param {Event} event
+   * @param {DomElement} cell
+   */
+  function handleBoardClick(event, cell) {
+    const point = pointOfCell(cell)
+    if (point !== null) handleCellClick(point)
+  }
+
   function bindBoard() {
-    dom.delegate(elements.board, '[data-index]', 'click', (event, cell) => {
-      const point = pointOfCell(cell)
-      if (point !== null) handleCellClick(point)
-    })
+    dom.delegate(elements.board, '[data-index]', 'click', handleBoardClick)
   }
 
   function bindRestart() {
@@ -372,22 +380,32 @@ export function createController({ dom, elements, catalog }) {
     return target instanceof Element && elements.board.contains(target)
   }
 
+  /**
+   * @param {MouseEvent} event
+   */
+  function handlePointerMove(event) {
+    const cell = cellFromEvent(event)
+    const previous = mirroredCell
+    blurBoardFocus()
+    if (cell !== null) showReadout(cell)
+    else if (!isInsideBoard(event.target)) clearReadout()
+    else if (previous !== null) showReadout(previous)
+  }
+
+  /**
+   * @param {FocusEvent} event
+   */
+  function handleFocusOut(event) {
+    if (isInsideBoard(event.relatedTarget)) return
+    clearReadout()
+  }
+
   function bindReadout() {
     dom.delegate(elements.board, '[data-index]', 'pointerover', (event, cell) => showReadout(cell))
     dom.delegate(elements.board, '[data-index]', 'focusin', (event, cell) => showReadout(cell))
-    elements.app.on('pointermove', (event) => {
-      const cell = cellFromEvent(event)
-      const previous = mirroredCell
-      blurBoardFocus()
-      if (cell !== null) showReadout(cell)
-      else if (!isInsideBoard(/** @type {Element | null} */ (event.target))) clearReadout()
-      else if (previous !== null) showReadout(previous)
-    })
+    elements.app.on('pointermove', handlePointerMove)
     elements.board.on('pointerleave', clearReadout)
-    elements.board.on('focusout', (event) => {
-      if (isInsideBoard(/** @type {FocusEvent} */ (event).relatedTarget)) return
-      clearReadout()
-    })
+    elements.board.on('focusout', handleFocusOut)
   }
 
   function bindEvents() {
