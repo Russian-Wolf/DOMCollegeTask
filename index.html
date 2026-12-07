@@ -56,6 +56,8 @@
       <p class="page-subtitle">Three in a row wins. Pick a square to make your move.</p>
     </header>
 
+    <p class="notice" id="storage-hint" role="status" hidden>Your settings, statistics and history can't be saved in this browser. The game still works, but your data will be gone when you reload the page.</p>
+
     <main class="layout">
       <div class="main-column">
       <section class="panel panel--game" aria-labelledby="game-title">
@@ -339,11 +341,11 @@
 
               <p class="hint">Theme, symbols and colours preview immediately; choosing Done keeps them. If both players pick the same symbol, they swap.</p>
             </fieldset>
-
-            <p class="hint" id="storage-hint" hidden>Settings are saved in this browser.</p>
           </form>
 
-        <div class="confirm-dialog__actions">
+        <div class="confirm-dialog__actions confirm-dialog__actions--split">
+          <button type="button" class="button button--ghost button--small" id="settings-reset"
+                  aria-haspopup="dialog" aria-controls="defaults-dialog">Reset to defaults</button>
           <button type="button" class="button button--primary" id="settings-close">Done</button>
         </div>
       </dialog>
@@ -366,6 +368,23 @@
     <div class="confirm-dialog__actions">
       <button type="button" class="button button--ghost" id="reset-cancel">Keep playing</button>
       <button type="button" class="button button--primary" id="reset-confirm">Start replay</button>
+    </div>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="defaults-dialog" aria-labelledby="defaults-title" aria-describedby="defaults-message">
+    <div class="dialog__head">
+      <h2 class="confirm-dialog__title" id="defaults-title">Reset to defaults?</h2>
+      <button type="button" class="dialog__close" id="defaults-dismiss" aria-label="Cancel">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 100 100" fill="none"
+          stroke="currentColor" stroke-width="12" stroke-linecap="round">
+          <path d="M28 28 72 72M72 28 28 72" />
+        </svg>
+      </button>
+    </div>
+    <p class="confirm-dialog__text" id="defaults-message">This clears settings, statistics and history from this browser, restores the defaults and starts a new game.</p>
+    <div class="confirm-dialog__actions confirm-dialog__actions--split">
+      <button type="button" class="button button--ghost" id="defaults-cancel" autofocus>Keep data</button>
+      <button type="button" class="button button--primary" id="defaults-confirm">Reset everything</button>
     </div>
   </dialog>
 

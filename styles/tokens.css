@@ -1,8 +1,9 @@
 /* ============================================================
    Design tokens
    Light is the default. Dark is applied either by the OS
-   preference or by <html data-theme="dark">. JS only writes
-   data-theme; it never writes colours into the stylesheet.
+   preference or by <html data-theme="dark">. JS writes data-theme
+   and the theme-color metas; it never writes colours into the
+   stylesheet.
    ============================================================ */
 
 :root {

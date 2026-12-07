@@ -70,6 +70,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
   const settingsOpen = getRequired('#settings-open')
   const settingsDialog = getRequired('#settings-dialog')
   const settingsClose = getRequired('#settings-close')
+  const settingsReset = getRequired('#settings-reset')
   const settingsCancel = getRequired('#settings-cancel')
   const settings = getRequired('#settings')
   const firstPlayerInputs = getAllRequired(settings, 'input[name="first-player"]')
@@ -101,6 +102,10 @@ export function getElements(dom, { mode = '3x3' } = {}) {
   const resetMessage = getRequired('#reset-message')
   const resetCancel = getRequired('#reset-cancel')
   const resetConfirm = getRequired('#reset-confirm')
+  const defaultsDialog = getRequired('#defaults-dialog')
+  const defaultsDismiss = getRequired('#defaults-dismiss')
+  const defaultsCancel = getRequired('#defaults-cancel')
+  const defaultsConfirm = getRequired('#defaults-confirm')
   const infoOpen = getRequired('#info-open')
   const infoDialog = getRequired('#info-dialog')
   const infoClose = getRequired('#info-close')
@@ -121,7 +126,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
     boardMode,
     root, app, board, cells, winLine, status, boardReadout, undo, restart,
     replayBar, replayBack, replayToggle, replayForward, replayExit,
-    settingsOpen, settingsDialog, settingsClose, settingsCancel,
+    settingsOpen, settingsDialog, settingsClose, settingsReset, settingsCancel,
     settings, firstPlayerInputs, opponentInputs, themeInputs, difficulty,
     firstP1Label, firstP2Label, lookP1Label, lookP2Label,
     symbolP1Group, symbolP2Group, symbolP1Inputs, symbolP2Inputs,
@@ -130,6 +135,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
     p2Label, p2Name, p2Meter, p2Winrate,
     statsMeta, history,
     resetDialog, resetMessage, resetCancel, resetConfirm,
+    defaultsDialog, defaultsDismiss, defaultsCancel, defaultsConfirm,
     infoOpen, infoDialog, infoClose, infoDismiss,
     sprite,
   }

@@ -24,6 +24,12 @@ const roleNames = {
   bot: { p1: 'Player', p2: 'Bot' },
 }
 
+// Browser chrome tint. Mirrors tokens.css --color-bg and index.html's meta contents.
+const themeColor = {
+  light: '#eaf6fb',
+  dark: '#08101d',
+}
+
 /**
  * @typedef DefaultSettings
  * @property {'auto' | 'light' | 'dark'} theme
@@ -59,4 +65,5 @@ export const CONFIG = {
   roleNames,
   defaultSettings,
   initialStats,
+  themeColor,
 }

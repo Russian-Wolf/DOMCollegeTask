@@ -141,6 +141,13 @@ export function indexOfPoint(point, grid) {
  */
 export function applyTheme(rootEl, theme) {
   rootEl.data.add('theme', theme)
+
+  for (const meta of rootEl.qsa('meta[name="theme-color"]')) {
+    const dark = (meta.attr.get('media') ?? '').includes('dark')
+    meta.attr.add('content', theme === 'auto'
+      ? (dark ? CONFIG.themeColor.dark : CONFIG.themeColor.light)
+      : CONFIG.themeColor[theme])
+  }
 }
 
 /**
@@ -438,7 +445,8 @@ export function renderHistory(options) {
     content.append(title, meta)
 
     button.append(content)
-    button.disabled = entry.moves.length === 0
+    // Replay ships in 21; every row stays visibly unavailable until then.
+    button.disabled = true
     row.append(button)
     return row
   })

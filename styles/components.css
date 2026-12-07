@@ -805,7 +805,7 @@
   color: var(--color-muted);
 }
 
-/* Entries without stored moves are visible but not replayable. */
+/* Replay arrives in 21; until then every rendered row stays unavailable. */
 #history > li > button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -862,6 +862,10 @@
   justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 1.25rem;
+}
+
+.confirm-dialog__actions--split {
+  justify-content: space-between;
 }
 
 .info-dialog {
