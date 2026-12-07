@@ -1,4 +1,4 @@
-import { BaseSchema } from './BaseSchema.js'
+import { BaseSchema, invalidArgument } from './BaseSchema.js'
 
 export class LengthSchema extends BaseSchema {
   _lengthText(min, max, noun) {
@@ -21,10 +21,11 @@ export class LengthSchema extends BaseSchema {
     )
 
     if (notValid) {
-      throw new TypeError(
-        `Wrong .length() argument(s).`
-        + `\nExpected: 'min integer >= 0, max integer >= min | Infinity'`
-        + `\nActual: min: ${String(min)}, max: ${String(max)}`)
+      throw invalidArgument(
+        'Wrong .length() argument(s).',
+        `'min integer >= 0, max integer >= min | Infinity'`,
+        `min: ${String(min)}, max: ${String(max)}`,
+      )
     }
   }
 

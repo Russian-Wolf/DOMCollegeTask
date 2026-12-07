@@ -1,5 +1,5 @@
 import { LengthSchema } from './LengthSchema.js'
-import { recordTrace } from './BaseSchema.js'
+import { invalidArgument, recordTrace } from './BaseSchema.js'
 
 export class ArraySchema extends LengthSchema {
   _defaultValidator(input) {
@@ -12,11 +12,7 @@ export class ArraySchema extends LengthSchema {
 
   custom(callbackValidator) {
     if (typeof callbackValidator !== 'function') {
-      throw new TypeError(
-        `Wrong .custom() argument.`
-        + `\nExpected: a function.`
-        + `\nActual: ${typeof callbackValidator}`,
-      )
+      throw invalidArgument('Wrong .custom() argument.', 'a function.', typeof callbackValidator)
     }
     function validateEveryWithCB(input) {
       return input.every(callbackValidator)
@@ -26,11 +22,7 @@ export class ArraySchema extends LengthSchema {
 
   of(schema) {
     if (typeof schema?.isValid !== 'function' || typeof schema?.expected !== 'string') {
-      throw new TypeError(
-        `Wrong .of() argument.`
-        + `\nExpected: a schema with isValid() and expected.`
-        + `\nActual: ${typeof schema}`,
-      )
+      throw invalidArgument('Wrong .of() argument.', 'a schema with isValid() and expected.', typeof schema)
     }
 
     function validateEveryByValidator(input, trace) {

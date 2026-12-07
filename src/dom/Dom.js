@@ -1,3 +1,5 @@
+import { valueText } from '../helpers/useful.js'
+
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
 class AttrGroup {
@@ -11,7 +13,7 @@ class AttrGroup {
    * @param {unknown} [value]
    */
   add(name, value) {
-    this.owner.element.setAttribute(name, value === undefined ? '' : String(value))
+    this.owner.element.setAttribute(name, valueText(value))
     return this.owner
   }
 
@@ -79,7 +81,7 @@ class DataGroup {
    * @param {unknown} [value]
    */
   add(key, value) {
-    this.dataset[key] = value === undefined ? '' : String(value)
+    this.dataset[key] = valueText(value)
     return this.owner
   }
 
@@ -185,27 +187,28 @@ class StyleGroup {
     this.owner = owner
   }
 
+  get style() {
+    return /** @type {HTMLElement | SVGElement} */ (this.owner.element).style
+  }
+
   /**
    * @param {string} name
    * @param {unknown} [value]
    */
   add(name, value) {
-    const style = /** @type {HTMLElement | SVGElement} */ (this.owner.element).style
-    style.setProperty(name, value === undefined ? '' : String(value))
+    this.style.setProperty(name, valueText(value))
     return this.owner
   }
 
   /** @param {...string} names */
   remove(...names) {
-    const style = /** @type {HTMLElement | SVGElement} */ (this.owner.element).style
-    for (const name of names) style.removeProperty(name)
+    for (const name of names) this.style.removeProperty(name)
     return this.owner
   }
 
   /** @param {string} name */
   get(name) {
-    const style = /** @type {HTMLElement | SVGElement} */ (this.owner.element).style
-    return style.getPropertyValue(name)
+    return this.style.getPropertyValue(name)
   }
 }
 

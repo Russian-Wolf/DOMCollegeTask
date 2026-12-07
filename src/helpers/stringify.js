@@ -89,9 +89,8 @@ class ValueStringifier {
 
     validateList.forEach(([key, callback]) => validateBy(key, onError, callback))
 
-    const neg1ToInfKeysArray = ['maxDepth', 'expandObjectsEntriesThreshold', 'expandArraysLineLengthThreshold', 'maxItems']
-    for (const key of neg1ToInfKeysArray) {
-      if (opts[key] === -1) opts[key] = Infinity
+    for (const [key, isValid] of validateList) {
+      if (isValid === isGreaterThanNeg1SettingValid && opts[key] === -1) opts[key] = Infinity
     }
 
     return opts

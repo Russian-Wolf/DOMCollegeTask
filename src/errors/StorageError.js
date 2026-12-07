@@ -2,7 +2,7 @@ import { CustomError } from './CustomError.js'
 
 /**
  * Every id StorageError can render.
- * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode' | 'unreadable-blob' | 'invalid-payload' | 'write-mismatch'} storageErrorReason
+ * @typedef {import('./CustomError.js').baseErrorReason | 'unreadable-blob' | 'invalid-payload' | 'write-mismatch'} storageErrorReason
  */
 
 /**

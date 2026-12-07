@@ -1,4 +1,4 @@
-import { BaseSchema, recordTrace } from './BaseSchema.js'
+import { BaseSchema, invalidArgument, recordTrace } from './BaseSchema.js'
 import { isGoodObject, isSameValue } from '../../helpers/useful.js'
 import { safeStringify } from '../../helpers/stringify.js'
 
@@ -14,10 +14,10 @@ export class ObjectSchema extends BaseSchema {
    */
   shape(schema, options) {
     if (!isGoodObject(schema)) {
-      throw new TypeError(
-        `Wrong .shape() schema argument.`
-        + `\nExpected: an object.`
-        + `\nActual: ${safeStringify(schema, { includeStack: false })}`,
+      throw invalidArgument(
+        'Wrong .shape() schema argument.',
+        'an object.',
+        safeStringify(schema, { includeStack: false }),
       )
     }
     const defaultOpts = {
@@ -25,20 +25,20 @@ export class ObjectSchema extends BaseSchema {
     }
     if (options !== undefined) {
       if (!isGoodObject(options)) {
-        throw new TypeError(
-          `Wrong .shape() options argument.`
-          + `\nExpected: an object.`
-          + `\nActual: ${safeStringify(options, { includeStack: false })}`,
+        throw invalidArgument(
+          'Wrong .shape() options argument.',
+          'an object.',
+          safeStringify(options, { includeStack: false }),
         )
       }
     }
     const opts = { ...defaultOpts, ...options }
 
     if (!(Array.isArray(opts.optional))) {
-      throw new TypeError(
-        `Wrong .shape() options.optional argument.`
-        + `\nExpected: an Array.`
-        + `\nActual: ${safeStringify(options.optional, { includeStack: false })}`,
+      throw invalidArgument(
+        'Wrong .shape() options.optional argument.',
+        'an Array.',
+        safeStringify(options.optional, { includeStack: false }),
       )
     }
 
@@ -49,10 +49,10 @@ export class ObjectSchema extends BaseSchema {
     const optKeys = [...opts.optional]
     const notFoundSchemaKeyIdx = optKeys.findIndex(key => !schemaKeys.includes(key))
     if (notFoundSchemaKeyIdx !== -1) {
-      throw new TypeError(
-        `Wrong .shape() options.optional[${notFoundSchemaKeyIdx}] argument.`
-        + `\nExpected: a key that matches provided schema.`
-        + `\nActual: ${safeStringify(optKeys[notFoundSchemaKeyIdx], { includeStack: false })}`,
+      throw invalidArgument(
+        `Wrong .shape() options.optional[${notFoundSchemaKeyIdx}] argument.`,
+        'a key that matches provided schema.',
+        safeStringify(optKeys[notFoundSchemaKeyIdx], { includeStack: false }),
       )
     }
 

@@ -6,8 +6,14 @@ import { ObjectSchema } from './errorSchemas/ObjectSchema.js'
 import { BooleanSchema } from './errorSchemas/BooleanSchema.js'
 
 /**
- * The reason ids CustomError can render.
- * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode' | (string & {})} customErrorReason
+ * Reason ids shared by every error class.
+ * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode'} baseErrorReason
+ */
+
+/**
+ * Every id CustomError can render. `string & {}` keeps any custom id valid
+ * while the literals stay in autocomplete.
+ * @typedef {baseErrorReason | (string & {})} customErrorReason
  */
 
 /**

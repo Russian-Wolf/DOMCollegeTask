@@ -3,7 +3,7 @@ import { indexOfPoint, pointOfIndex, renderBoard, renderStatus } from '../ui/ren
 
 /** @typedef {import('../dom/Dom.js').Dom} Dom */
 /** @typedef {import('../dom/Dom.js').DomElement} DomElement */
-/** @typedef {ReturnType<typeof import('../ui/elements.js').getElements>} Elements */
+/** @typedef {import('../ui/elements.js').Elements} Elements */
 /** @typedef {import('../ui/symbols.js').CatalogEntry} CatalogEntry */
 /** @typedef {import('../core/Game.js').Game} Game */
 /** @typedef {import('../core/Game.js').Point} Point */

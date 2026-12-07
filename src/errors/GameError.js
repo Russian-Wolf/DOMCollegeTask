@@ -3,7 +3,7 @@ import { isGoodObject } from '../helpers/useful.js'
 
 /**
  * Every id that GameError can render.
- * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode' | 'invalid-point' | 'out-of-bounds' | 'finite-bounds' | 'occupied' | 'finished'} gameErrorReason
+ * @typedef {import('./CustomError.js').baseErrorReason | 'invalid-point' | 'out-of-bounds' | 'finite-bounds' | 'occupied' | 'finished'} gameErrorReason
  */
 
 /**

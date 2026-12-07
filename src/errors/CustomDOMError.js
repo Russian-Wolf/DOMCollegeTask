@@ -2,7 +2,7 @@ import { CustomError } from './CustomError.js'
 
 /**
  * Every id that CustomDOMError can render.
- * @typedef {'unknown' | 'wrong-type' | 'missing-field' | 'invalid-value' | 'invalid-handle-mode' | 'missing-element' | 'missing-elements' | 'invalid-cell-count' | 'unknown-board-mode'} customDOMErrorReason
+ * @typedef {import('./CustomError.js').baseErrorReason | 'missing-element' | 'missing-elements' | 'invalid-cell-count' | 'unknown-board-mode'} customDOMErrorReason
  */
 
 /**

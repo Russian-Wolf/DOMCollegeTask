@@ -12,7 +12,7 @@ import { normalizeSymbols } from './ui/symbols.js'
 import { createBoardView } from './controller/board.js'
 
 /** @typedef {import('./config.js').DefaultSettings} Settings */
-/** @typedef {ReturnType<typeof import('./ui/elements.js').getElements>} Elements */
+/** @typedef {import('./ui/elements.js').Elements} Elements */
 /** @typedef {import('./ui/symbols.js').CatalogEntry} CatalogEntry */
 /** @typedef {import('./dom/Dom.js').Dom} Dom */
 /** @typedef {import('./dom/Dom.js').DomElement} DomElement */
@@ -78,6 +78,14 @@ export function createController({ dom, elements, catalog, storage }) {
     updateStorageHint(storage.save({ settings: state.settings, stats: state.stats, history: state.history }))
   }
 
+  /**
+   * @param {{ settings?: Settings, resetHistoryScroll?: boolean }} [options]
+   */
+  function repaintPanels({ settings = state.settings, resetHistoryScroll = false } = {}) {
+    renderStats({ elements, stats: state.stats, settings })
+    renderHistory({ elements, dom, history: state.history, settings, resetScroll: resetHistoryScroll })
+  }
+
   function recordResult() {
     if (state.game === null || state.match === null) return
     state.resultRecorded = true
@@ -99,9 +107,7 @@ export function createController({ dom, elements, catalog, storage }) {
     state.history.unshift(entry)
     state.history = state.history.slice(0, CONFIG.storage.historyLimit)
 
-    renderStats({ elements, stats: state.stats, settings: state.settings })
-    renderHistory({ elements, dom, history: state.history, settings: state.settings })
-    elements.history.element.scrollTop = 0
+    repaintPanels({ resetHistoryScroll: true })
     saveNow()
   }
 
@@ -203,8 +209,7 @@ export function createController({ dom, elements, catalog, storage }) {
     applyTheme(elements.root, state.settings.theme)
     applyColors(elements.app, state.settings.colors)
     board.render({ animate: false })
-    renderStats({ elements, stats: state.stats, settings: state.settings })
-    renderHistory({ elements, dom, history: state.history, settings: state.settings })
+    repaintPanels()
   }
 
   function previewColors() {
@@ -226,8 +231,7 @@ export function createController({ dom, elements, catalog, storage }) {
     previewActive = true
     const symbols = { ...draftSymbols }
     board.render({ animate: false, symbols, status: false })
-    renderStats({ elements, stats: state.stats, settings: { opponent: state.settings.opponent, symbols } })
-    renderHistory({ elements, dom, history: state.history, settings: { symbols } })
+    repaintPanels({ settings: { ...state.settings, symbols } })
   }
 
   function handleSettingsDone() {
@@ -373,8 +377,7 @@ export function createController({ dom, elements, catalog, storage }) {
     applyTheme(elements.root, state.settings.theme)
     applyColors(elements.app, state.settings.colors)
     renderSettings({ elements, settings: state.settings })
-    renderStats({ elements, stats: state.stats, settings: state.settings })
-    renderHistory({ elements, dom, history: state.history, settings: state.settings })
+    repaintPanels()
     updateStorageHint(persistent)
 
     bindEvents()

@@ -101,6 +101,7 @@ import { createIcon, symbolHref, symbolName } from './symbols.js'
  * @property {Dom} dom
  * @property {HistoryEntry[]} history
  * @property {RenderSettings} settings
+ * @property {boolean} [resetScroll]
  */
 
 /**
@@ -419,39 +420,41 @@ export function renderStats(options) {
  * @param {RenderHistoryOptions} options
  */
 export function renderHistory(options) {
-  const { elements, dom, history, settings } = options
+  const { elements, dom, history, settings, resetScroll = false } = options
 
   if (history.length === 0) {
     const empty = dom.createElement('li')
     empty.data.add('empty')
     empty.text = 'No games yet.'
     elements.history.replace(empty)
-    return
+  }
+  else {
+    const rows = history.map((entry, index) => {
+      const row = dom.createElement('li')
+      const button = dom.createElement('button')
+      button.attr.add('type', 'button')
+      button.data.append({ result: entry.result, index })
+
+      if (entry.result !== 'tie') button.append(createIcon(dom, settings.symbols[entry.result]))
+
+      const content = dom.createElement('span')
+      const title = dom.createElement('span')
+      title.text = resultText(entry.opponent, entry.result)
+      const meta = dom.createElement('small')
+      meta.text = historyMeta(entry)
+      content.append(title, meta)
+
+      button.append(content)
+      // Replay ships in 21; every row stays visibly unavailable until then.
+      button.disabled = true
+      row.append(button)
+      return row
+    })
+
+    elements.history.replace(...rows)
   }
 
-  const rows = history.map((entry, index) => {
-    const row = dom.createElement('li')
-    const button = dom.createElement('button')
-    button.attr.add('type', 'button')
-    button.data.append({ result: entry.result, index })
-
-    if (entry.result !== 'tie') button.append(createIcon(dom, settings.symbols[entry.result]))
-
-    const content = dom.createElement('span')
-    const title = dom.createElement('span')
-    title.text = resultText(entry.opponent, entry.result)
-    const meta = dom.createElement('small')
-    meta.text = historyMeta(entry)
-    content.append(title, meta)
-
-    button.append(content)
-    // Replay ships in 21; every row stays visibly unavailable until then.
-    button.disabled = true
-    row.append(button)
-    return row
-  })
-
-  elements.history.replace(...rows)
+  if (resetScroll) elements.history.element.scrollTop = 0
 }
 
 /**

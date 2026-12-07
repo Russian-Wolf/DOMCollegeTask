@@ -79,6 +79,15 @@ export function getArrayFirstN(iterable, limit) {
 }
 
 /**
+ * Stringifies an attribute or style value. `undefined` becomes an empty string.
+ * @param {unknown} [value]
+ * @returns {string}
+ */
+export function valueText(value) {
+  return value === undefined ? '' : String(value)
+}
+
+/**
  * Returns true only if value is a non-null object and not Array.
  * @param {unknown} value
  * @returns {boolean}

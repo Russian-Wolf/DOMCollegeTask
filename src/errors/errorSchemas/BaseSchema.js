@@ -22,6 +22,17 @@ export function recordTrace(trace, segment, value) {
   if (trace.leaf === null) trace.leaf = { value }
 }
 
+/**
+ * Builds the TypeError for a chain method given an unusable argument.
+ * @param {string} head e.g. 'Wrong .oneOf() argument.'
+ * @param {string} expected
+ * @param {string} actual
+ * @returns {TypeError}
+ */
+export function invalidArgument(head, expected, actual) {
+  return new TypeError(`${head}\nExpected: ${expected}\nActual: ${actual}`)
+}
+
 export class BaseSchema {
   /**
    * @param {typeof import('../CustomError.js').CustomError} [ErrorClass]
@@ -89,10 +100,10 @@ export class BaseSchema {
 
   oneOf(allowed = []) {
     if (!Array.isArray(allowed) || allowed.length === 0) {
-      throw new TypeError(
-        `Wrong .oneOf() argument.`
-        + `\nExpected: a non-empty array of allowed values.`
-        + `\nActual: ${Array.isArray(allowed) ? 'an empty array' : typeof allowed}`,
+      throw invalidArgument(
+        'Wrong .oneOf() argument.',
+        'a non-empty array of allowed values.',
+        Array.isArray(allowed) ? 'an empty array' : typeof allowed,
       )
     }
 

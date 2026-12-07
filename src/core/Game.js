@@ -105,6 +105,7 @@ export function cellKey(point) {
 /**
  * @param {Array} moves
  * @param {player} firstPlayer
+ * @returns {player}
  */
 export function turnOf(moves, firstPlayer) {
   const gameLength = moves.length
@@ -209,6 +210,14 @@ export function countCells(bounds) {
 }
 
 /**
+ * @param {GameBounds} bounds
+ * @returns {GameBounds}
+ */
+function copyBounds(bounds) {
+  return { rects: bounds.rects.map(rect => ({ ...rect })) }
+}
+
+/**
  * Cell order for a stable line: left to right, then bottom to top.
  * @param {Point} a
  * @param {Point} b
@@ -263,7 +272,7 @@ export class Game {
     this.winner = null
     this.winLines = null
     this.cellCount = countCells.call(this, rules.bounds)
-    this.bounds = { rects: rules.bounds.rects.map(r => ({ ...r })) }
+    this.bounds = copyBounds(rules.bounds)
     this.replayMoves(moves)
     this.ctor = new.target
   }
@@ -303,7 +312,7 @@ export class Game {
     if (this.finite) throw new GE({ reason: 'finite-bounds', game: this })
     checkBounds.call(this, bounds)
     const cellCount = countCells.call(this, bounds)
-    this.bounds = { rects: bounds.rects.map(rect => ({ ...rect })) }
+    this.bounds = copyBounds(bounds)
     this.cellCount = cellCount
   }
 
@@ -510,7 +519,7 @@ export class Game {
     return {
       firstPlayer: this.firstPlayer,
       rules: {
-        bounds: { rects: this.bounds.rects.map(rect => ({ ...rect })) },
+        bounds: copyBounds(this.bounds),
         winLength: this.winLength,
         finite: this.finite,
       },

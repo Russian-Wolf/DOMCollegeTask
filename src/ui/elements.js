@@ -1,6 +1,71 @@
 import { CustomDOMError as CDE } from '../errors/CustomDOMError.js'
 
+/** @typedef {import('../dom/Dom.js').DomElement} DomElement */
+
 /** @typedef {{ finite: true, rows: number, cols: number } | { finite: false }} BoardMode */
+
+/**
+ * @typedef {object} Elements
+ * @property {BoardMode} boardMode
+ * @property {DomElement} root
+ * @property {DomElement} app
+ * @property {DomElement} board
+ * @property {DomElement[]} cells
+ * @property {DomElement} winLine
+ * @property {DomElement} status
+ * @property {DomElement} boardReadout
+ * @property {DomElement} undo
+ * @property {DomElement} restart
+ * @property {DomElement} replayBar
+ * @property {DomElement} replayBack
+ * @property {DomElement} replayToggle
+ * @property {DomElement} replayForward
+ * @property {DomElement} replayExit
+ * @property {DomElement} settingsOpen
+ * @property {DomElement} settingsDialog
+ * @property {DomElement} settingsClose
+ * @property {DomElement} settingsReset
+ * @property {DomElement} settingsCancel
+ * @property {DomElement} settings
+ * @property {DomElement[]} firstPlayerInputs
+ * @property {DomElement[]} opponentInputs
+ * @property {DomElement[]} themeInputs
+ * @property {DomElement} difficulty
+ * @property {DomElement} firstP1Label
+ * @property {DomElement} firstP2Label
+ * @property {DomElement} lookP1Label
+ * @property {DomElement} lookP2Label
+ * @property {DomElement} symbolP1Group
+ * @property {DomElement} symbolP2Group
+ * @property {DomElement[]} symbolP1Inputs
+ * @property {DomElement[]} symbolP2Inputs
+ * @property {DomElement} colorP1
+ * @property {DomElement} colorP2
+ * @property {DomElement} storageHint
+ * @property {DomElement} p1Label
+ * @property {DomElement} p1Name
+ * @property {DomElement} p1Meter
+ * @property {DomElement} p1Winrate
+ * @property {DomElement} p2Label
+ * @property {DomElement} p2Name
+ * @property {DomElement} p2Meter
+ * @property {DomElement} p2Winrate
+ * @property {DomElement} statsMeta
+ * @property {DomElement} history
+ * @property {DomElement} resetDialog
+ * @property {DomElement} resetMessage
+ * @property {DomElement} resetCancel
+ * @property {DomElement} resetConfirm
+ * @property {DomElement} defaultsDialog
+ * @property {DomElement} defaultsDismiss
+ * @property {DomElement} defaultsCancel
+ * @property {DomElement} defaultsConfirm
+ * @property {DomElement} infoOpen
+ * @property {DomElement} infoDialog
+ * @property {DomElement} infoClose
+ * @property {DomElement} infoDismiss
+ * @property {DomElement} sprite
+ */
 
 /** @type {Record<string, BoardMode | undefined>} */
 export const BOARD_MODES = {
@@ -10,6 +75,7 @@ export const BOARD_MODES = {
 /**
  * @param {import('../dom/Dom.js').Dom} dom
  * @param {{ mode?: string }} [options]
+ * @returns {Elements}
  */
 export function getElements(dom, { mode = '3x3' } = {}) {
   const boardMode = BOARD_MODES[mode]
