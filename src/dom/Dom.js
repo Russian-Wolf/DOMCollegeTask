@@ -212,8 +212,9 @@ class StyleGroup {
   }
 }
 
+/** @template {Element} [E=Element] */
 export class DomElement {
-  /** @param {Element} element */
+  /** @param {E} element */
   constructor(element) {
     this.element = element
     this.attr = new AttrGroup(this)
@@ -239,6 +240,11 @@ export class DomElement {
     this.element.id = value
   }
 
+  /** @returns {DomElement<Element>[]} */
+  get children() {
+    return Array.from(this.element.children).map(element => new DomElement(element))
+  }
+
   /** @returns {DOMRect} */
   rect() {
     return this.element.getBoundingClientRect()
@@ -258,16 +264,15 @@ export class DomElement {
 
   /**
    * @param {boolean} [deep=true]
-   * @returns {DomElement}
+   * @returns {DomElement<E>}
    */
   clone(deep = true) {
-    const node = /** @type {Element} */ (this.element.cloneNode(deep))
-    return new DomElement(node)
+    return new DomElement(/** @type {E} */ (this.element.cloneNode(deep)))
   }
 
   /**
    * @param {string} selector
-   * @returns {DomElement | null}
+   * @returns {DomElement<Element> | null}
    */
   qs(selector) {
     const element = this.element.querySelector(selector)
@@ -276,7 +281,7 @@ export class DomElement {
 
   /**
    * @param {string} selector
-   * @returns {DomElement[]}
+   * @returns {DomElement<Element>[]}
    */
   qsa(selector) {
     return Array.from(this.element.querySelectorAll(selector), element => new DomElement(element))
@@ -292,38 +297,50 @@ export class DomElement {
 
   /**
    * @param {string} selector
-   * @returns {DomElement | null}
+   * @returns {DomElement<Element> | null}
    */
   closest(selector) {
     const element = this.element.closest(selector)
     return element === null ? null : new DomElement(element)
   }
 
+  /** @this {DomElement<HTMLDialogElement>} */
   showModal() {
-    /** @type {HTMLDialogElement} */ (this.element).showModal()
+    this.element.showModal()
   }
 
-  /** @param {string} [returnValue] */
+  /**
+   * @this {DomElement<HTMLDialogElement>}
+   * @param {string} [returnValue]
+   */
   close(returnValue) {
-    /** @type {HTMLDialogElement} */ (this.element).close(returnValue)
+    this.element.close(returnValue)
   }
 
-  /** @returns {string} */
+  /**
+   * @this {DomElement<HTMLDialogElement>}
+   * @returns {string}
+   */
   get returnValue() {
-    return /** @type {HTMLDialogElement} */ (this.element).returnValue
+    return this.element.returnValue
   }
 
-  /** @param {string} value */
+  /**
+   * @this {DomElement<HTMLDialogElement>}
+   * @param {string} value
+   */
   set returnValue(value) {
-    /** @type {HTMLDialogElement} */ (this.element).returnValue = value
+    this.element.returnValue = value
   }
 
+  /** @this {DomElement<HTMLElement | SVGElement>} */
   focus() {
-    /** @type {HTMLElement | SVGElement} */ (this.element).focus()
+    this.element.focus()
   }
 
+  /** @this {DomElement<HTMLElement | SVGElement>} */
   blur() {
-    /** @type {HTMLElement | SVGElement} */ (this.element).blur()
+    this.element.blur()
   }
 
   /**
@@ -339,45 +356,78 @@ export class DomElement {
   }
 
   /**
-   * @param {string} type
-   * @param {(event: Event) => void} handler
+   * @template {keyof GlobalEventHandlersEventMap} K
+   * @param {K} type
+   * @param {(event: GlobalEventHandlersEventMap[K]) => void} handler
    * @param {boolean | AddEventListenerOptions} [options]
    */
   on(type, handler, options) {
-    this.element.addEventListener(type, handler, options)
+    this.element.addEventListener(type, /** @type {EventListener} */ (handler), options)
     return this
   }
 
+  /**
+   * @this {DomElement<HTMLInputElement>}
+   * @returns {boolean}
+   */
   get checked() {
-    return /** @type {HTMLInputElement} */ (this.element).checked
+    return this.element.checked
   }
 
+  /**
+   * @this {DomElement<HTMLInputElement>}
+   * @param {boolean} value
+   */
   set checked(value) {
-    /** @type {HTMLInputElement} */ (this.element).checked = value
+    this.element.checked = value
   }
 
+  /**
+   * @this {DomElement<Element & { disabled: boolean }>}
+   * @returns {boolean}
+   */
   get disabled() {
-    return /** @type {Element & { disabled: boolean }} */ (this.element).disabled
+    return this.element.disabled
   }
 
+  /**
+   * @this {DomElement<Element & { disabled: boolean }>}
+   * @param {boolean} value
+   */
   set disabled(value) {
-    /** @type {Element & { disabled: boolean }} */ (this.element).disabled = value
+    this.element.disabled = value
   }
 
+  /**
+   * @this {DomElement<HTMLInputElement>}
+   * @returns {string}
+   */
   get value() {
-    return /** @type {HTMLElement & { value: string }} */ (this.element).value
+    return this.element.value
   }
 
+  /**
+   * @this {DomElement<HTMLInputElement>}
+   * @param {string} value
+   */
   set value(value) {
-    /** @type {HTMLElement & { value: string }} */ (this.element).value = value
+    this.element.value = value
   }
 
+  /**
+   * @this {DomElement<HTMLElement>}
+   * @returns {boolean | 'until-found'}
+   */
   get hidden() {
-    return /** @type {HTMLElement} */ (this.element).hidden
+    return this.element.hidden
   }
 
+  /**
+   * @this {DomElement<HTMLElement>}
+   * @param {boolean} value
+   */
   set hidden(value) {
-    /** @type {HTMLElement} */ (this.element).hidden = value
+    this.element.hidden = value
   }
 }
 
@@ -387,21 +437,26 @@ export class Dom {
     this.doc = doc
   }
 
-  /** @returns {DomElement | null} */
+  /** @returns {DomElement<HTMLElement> | null} */
   get root() {
     const html = this.doc.documentElement
     return html === null ? null : this.wrap(html)
   }
 
   /**
-   * @param {Element} element
-   * @returns {DomElement}
+   * @template {Element} T
+   * @param {T} element
+   * @returns {DomElement<T>}
    */
   wrap(element) {
     return new DomElement(element)
   }
 
-  /** @param {string} tag */
+  /**
+   * @template {keyof HTMLElementTagNameMap} K
+   * @param {K} tag
+   * @returns {DomElement<HTMLElementTagNameMap[K]>}
+   */
   createElement(tag) {
     return this.wrap(this.doc.createElement(tag))
   }
@@ -409,14 +464,18 @@ export class Dom {
   /**
    * @param {string | null} namespace
    * @param {string} tag
+   * @returns {DomElement<Element>}
    */
   createElementNS(namespace, tag) {
     return this.wrap(this.doc.createElementNS(namespace, tag))
   }
 
-  /** @param {string} tag */
+  /**
+   * @param {string} tag
+   * @returns {DomElement<SVGElement>}
+   */
   createSVG(tag) {
-    return this.createElementNS(SVG_NS, tag)
+    return /** @type {DomElement<SVGElement>} */ (this.createElementNS(SVG_NS, tag))
   }
 
   /**

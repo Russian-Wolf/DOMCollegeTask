@@ -1,70 +1,73 @@
 import { CustomDOMError as CDE } from '../errors/CustomDOMError.js'
 
-/** @typedef {import('../dom/Dom.js').DomElement} DomElement */
+/**
+ * @template {Element} [E=Element]
+ * @typedef {import('../dom/Dom.js').DomElement<E>} DomElement
+ */
 
 /** @typedef {{ finite: true, rows: number, cols: number } | { finite: false }} BoardMode */
 
 /**
  * @typedef {object} Elements
  * @property {BoardMode} boardMode
- * @property {DomElement} root
- * @property {DomElement} app
- * @property {DomElement} board
- * @property {DomElement[]} cells
- * @property {DomElement} winLine
- * @property {DomElement} status
- * @property {DomElement} boardReadout
- * @property {DomElement} undo
- * @property {DomElement} restart
- * @property {DomElement} replayBar
- * @property {DomElement} replayBack
- * @property {DomElement} replayToggle
- * @property {DomElement} replayForward
- * @property {DomElement} replayExit
- * @property {DomElement} settingsOpen
- * @property {DomElement} settingsDialog
- * @property {DomElement} settingsClose
- * @property {DomElement} settingsReset
- * @property {DomElement} settingsCancel
- * @property {DomElement} settings
- * @property {DomElement[]} firstPlayerInputs
- * @property {DomElement[]} opponentInputs
- * @property {DomElement[]} themeInputs
- * @property {DomElement} difficulty
- * @property {DomElement} firstP1Label
- * @property {DomElement} firstP2Label
- * @property {DomElement} lookP1Label
- * @property {DomElement} lookP2Label
- * @property {DomElement} symbolP1Group
- * @property {DomElement} symbolP2Group
- * @property {DomElement[]} symbolP1Inputs
- * @property {DomElement[]} symbolP2Inputs
- * @property {DomElement} colorP1
- * @property {DomElement} colorP2
- * @property {DomElement} storageHint
- * @property {DomElement} p1Label
- * @property {DomElement} p1Name
- * @property {DomElement} p1Meter
- * @property {DomElement} p1Winrate
- * @property {DomElement} p2Label
- * @property {DomElement} p2Name
- * @property {DomElement} p2Meter
- * @property {DomElement} p2Winrate
- * @property {DomElement} statsMeta
- * @property {DomElement} history
- * @property {DomElement} resetDialog
- * @property {DomElement} resetMessage
- * @property {DomElement} resetCancel
- * @property {DomElement} resetConfirm
- * @property {DomElement} defaultsDialog
- * @property {DomElement} defaultsDismiss
- * @property {DomElement} defaultsCancel
- * @property {DomElement} defaultsConfirm
- * @property {DomElement} infoOpen
- * @property {DomElement} infoDialog
- * @property {DomElement} infoClose
- * @property {DomElement} infoDismiss
- * @property {DomElement} sprite
+ * @property {DomElement<HTMLElement>} root
+ * @property {DomElement<HTMLDivElement>} app
+ * @property {DomElement<HTMLDivElement>} board
+ * @property {DomElement<HTMLButtonElement>[]} cells
+ * @property {DomElement<SVGSVGElement>} winLine
+ * @property {DomElement<HTMLParagraphElement>} status
+ * @property {DomElement<HTMLParagraphElement>} boardReadout
+ * @property {DomElement<HTMLButtonElement>} undo
+ * @property {DomElement<HTMLButtonElement>} restart
+ * @property {DomElement<HTMLDivElement>} replayBar
+ * @property {DomElement<HTMLButtonElement>} replayBack
+ * @property {DomElement<HTMLButtonElement>} replayToggle
+ * @property {DomElement<HTMLButtonElement>} replayForward
+ * @property {DomElement<HTMLButtonElement>} replayExit
+ * @property {DomElement<HTMLButtonElement>} settingsOpen
+ * @property {DomElement<HTMLDialogElement>} settingsDialog
+ * @property {DomElement<HTMLButtonElement>} settingsClose
+ * @property {DomElement<HTMLButtonElement>} settingsReset
+ * @property {DomElement<HTMLButtonElement>} settingsCancel
+ * @property {DomElement<HTMLFormElement>} settings
+ * @property {DomElement<HTMLInputElement>[]} firstPlayerInputs
+ * @property {DomElement<HTMLInputElement>[]} opponentInputs
+ * @property {DomElement<HTMLInputElement>[]} themeInputs
+ * @property {DomElement<HTMLSelectElement>} difficulty
+ * @property {DomElement<HTMLSpanElement>} firstP1Label
+ * @property {DomElement<HTMLSpanElement>} firstP2Label
+ * @property {DomElement<HTMLLabelElement>} lookP1Label
+ * @property {DomElement<HTMLLabelElement>} lookP2Label
+ * @property {DomElement<HTMLDivElement>} symbolP1Group
+ * @property {DomElement<HTMLDivElement>} symbolP2Group
+ * @property {DomElement<HTMLInputElement>[]} symbolP1Inputs
+ * @property {DomElement<HTMLInputElement>[]} symbolP2Inputs
+ * @property {DomElement<HTMLInputElement>} colorP1
+ * @property {DomElement<HTMLInputElement>} colorP2
+ * @property {DomElement<HTMLParagraphElement>} storageHint
+ * @property {DomElement<HTMLSpanElement>} p1Label
+ * @property {DomElement<HTMLSpanElement>} p1Name
+ * @property {DomElement<HTMLSpanElement>} p1Meter
+ * @property {DomElement<HTMLSpanElement>} p1Winrate
+ * @property {DomElement<HTMLSpanElement>} p2Label
+ * @property {DomElement<HTMLSpanElement>} p2Name
+ * @property {DomElement<HTMLSpanElement>} p2Meter
+ * @property {DomElement<HTMLSpanElement>} p2Winrate
+ * @property {DomElement<HTMLParagraphElement>} statsMeta
+ * @property {DomElement<HTMLOListElement>} history
+ * @property {DomElement<HTMLDialogElement>} resetDialog
+ * @property {DomElement<HTMLParagraphElement>} resetMessage
+ * @property {DomElement<HTMLButtonElement>} resetCancel
+ * @property {DomElement<HTMLButtonElement>} resetConfirm
+ * @property {DomElement<HTMLDialogElement>} defaultsDialog
+ * @property {DomElement<HTMLButtonElement>} defaultsDismiss
+ * @property {DomElement<HTMLButtonElement>} defaultsCancel
+ * @property {DomElement<HTMLButtonElement>} defaultsConfirm
+ * @property {DomElement<HTMLButtonElement>} infoOpen
+ * @property {DomElement<HTMLDialogElement>} infoDialog
+ * @property {DomElement<HTMLButtonElement>} infoClose
+ * @property {DomElement<HTMLButtonElement>} infoDismiss
+ * @property {DomElement<SVGSVGElement>} sprite
  */
 
 /** @type {Record<string, BoardMode | undefined>} */
@@ -188,7 +191,7 @@ export function getElements(dom, { mode = '3x3' } = {}) {
     })
   }
 
-  return {
+  return /** @type {Elements} */ ({
     boardMode,
     root, app, board, cells, winLine, status, boardReadout, undo, restart,
     replayBar, replayBack, replayToggle, replayForward, replayExit,
@@ -204,5 +207,5 @@ export function getElements(dom, { mode = '3x3' } = {}) {
     defaultsDialog, defaultsDismiss, defaultsCancel, defaultsConfirm,
     infoOpen, infoDialog, infoClose, infoDismiss,
     sprite,
-  }
+  })
 }

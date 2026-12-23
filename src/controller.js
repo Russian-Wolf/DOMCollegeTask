@@ -15,7 +15,10 @@ import { createBoardView } from './controller/board.js'
 /** @typedef {import('./ui/elements.js').Elements} Elements */
 /** @typedef {import('./ui/symbols.js').CatalogEntry} CatalogEntry */
 /** @typedef {import('./dom/Dom.js').Dom} Dom */
-/** @typedef {import('./dom/Dom.js').DomElement} DomElement */
+/**
+ * @template {Element} [E=Element]
+ * @typedef {import('./dom/Dom.js').DomElement<E>} DomElement
+ */
 /** @typedef {import('./core/Game.js').Point} Point */
 /** @typedef {import('./storage.js').Storage} Storage */
 /** @typedef {import('./storage.js').Stats} Stats */
@@ -301,7 +304,7 @@ export function createController({ dom, elements, catalog, storage }) {
   }
 
   /**
-   * @param {DomElement} dialog
+   * @param {DomElement<HTMLDialogElement>} dialog
    * @param {() => void} [beforeClose]
    */
   function bindBackdropClose(dialog, beforeClose) {

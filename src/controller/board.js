@@ -2,7 +2,10 @@ import { CustomDOMError as CDE } from '../errors/CustomDOMError.js'
 import { indexOfPoint, pointOfIndex, renderBoard, renderStatus } from '../ui/render.js'
 
 /** @typedef {import('../dom/Dom.js').Dom} Dom */
-/** @typedef {import('../dom/Dom.js').DomElement} DomElement */
+/**
+ * @template {Element} [E=Element]
+ * @typedef {import('../dom/Dom.js').DomElement<E>} DomElement
+ */
 /** @typedef {import('../ui/elements.js').Elements} Elements */
 /** @typedef {import('../ui/symbols.js').CatalogEntry} CatalogEntry */
 /** @typedef {import('../core/Game.js').Game} Game */
@@ -124,7 +127,7 @@ export function createBoardView({ dom, elements, catalog, state, onCellClick }) 
   }
 
   function blurBoardFocus() {
-    const focused = elements.board.qs(':focus')
+    const focused = /** @type {DomElement<HTMLElement | SVGElement> | null} */ (elements.board.qs(':focus'))
     if (focused !== null) focused.blur()
   }
 
